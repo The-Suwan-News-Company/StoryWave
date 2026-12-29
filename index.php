@@ -1,27 +1,27 @@
 <?php
 /**
- * LaraPress 기본 레이아웃 (WP Menu, Customizer 연동 및 뉴스 포털 메인 위젯 적용)
+ * StoryWave 기본 레이아웃 (WP Menu, Customizer 연동 및 뉴스 포털 메인 위젯 적용)
  * 레이아웃 스킨은 외모 > 사용자 정의하기 > 레이아웃 스킨 설정에서 선택·저장합니다.
  * 헤더/푸터는 header.php / footer.php 에서 공통 관리합니다.
  */
 
-extract( lp_skin_vars() );
+extract( sw_skin_vars() );
 
 // 메인 콘텐츠 CSS 클래스 (스킨별 분기)
 if ( $current_theme_style === 'newyorktimes-style' ) {
-    $lp_main_class    = 'py-6 bg-white';
-    $lp_content_class = 'nyt-content-area';
-    $lp_sidebar_class = 'nyt-sidebar lg:border-l lg:border-gray-200 lg:pl-6';
+    $sw_main_class    = 'py-6 bg-white';
+    $sw_content_class = 'nyt-content-area';
+    $sw_sidebar_class = 'nyt-sidebar lg:border-l lg:border-gray-200 lg:pl-6';
 } elseif ( $current_theme_style === 'basic' ) {
-    $lp_main_class    = 'py-8';
-    $lp_content_class = 'basic-content-area';
-    $lp_sidebar_class = 'basic-sidebar-area';
+    $sw_main_class    = 'py-8';
+    $sw_content_class = 'basic-content-area';
+    $sw_sidebar_class = 'basic-sidebar-area';
 } elseif ( $current_theme_style === 'amber-journal' ) {
     // Amber Journal은 자체 레이아웃을 그린 뒤 바로 get_footer() 호출
 } else {
-    $lp_main_class    = 'py-10 bg-slate-50';
-    $lp_content_class = 'bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm';
-    $lp_sidebar_class = '';
+    $sw_main_class    = 'py-10 bg-slate-50';
+    $sw_content_class = 'bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm';
+    $sw_sidebar_class = '';
 }
 
 get_header();
@@ -35,10 +35,10 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
     <div class="<?php echo $container_class; ?>">
         <?php
         /* ── 전면 기사 그리드 ── */
-        $aj_feat_enable     = get_theme_mod( 'lp_aj_feat_enable',     '1' );
-        $aj_feat_count      = (int) get_theme_mod( 'lp_aj_feat_count', '5' );
-        $aj_feat_show_thumb = get_theme_mod( 'lp_aj_feat_show_thumb', '1' ) !== '0';
-        $aj_feat_exc_len    = max( 50, (int) get_theme_mod( 'lp_aj_feat_excerpt_len', '150' ) );
+        $aj_feat_enable     = get_theme_mod( 'sw_aj_feat_enable',     '1' );
+        $aj_feat_count      = (int) get_theme_mod( 'sw_aj_feat_count', '5' );
+        $aj_feat_show_thumb = get_theme_mod( 'sw_aj_feat_show_thumb', '1' ) !== '0';
+        $aj_feat_exc_len    = max( 50, (int) get_theme_mod( 'sw_aj_feat_excerpt_len', '150' ) );
         if ( ! in_array( $aj_feat_count, [ 3, 4, 5 ], true ) ) { $aj_feat_count = 5; }
 
         if ( ( is_front_page() || is_home() ) && $aj_feat_enable !== '0' ) :
@@ -83,8 +83,12 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                 /* 헬퍼 — 소형 카드 */
                 $aj_render_sm = function( $p ) use ( $aj_feat_show_thumb ) { ?>
                     <article class="aj-feat-sm">
-                        <?php if ( $aj_feat_show_thumb && has_post_thumbnail( $p ) ) :
-                            echo get_the_post_thumbnail( $p, [ 480, 270 ], [ 'class' => 'aj-feat-sm-thumb', 'loading' => 'eager' ] );
+                        <?php if ( $aj_feat_show_thumb ) :
+                            if ( has_post_thumbnail( $p ) ) :
+                                echo get_the_post_thumbnail( $p, [ 480, 270 ], [ 'class' => 'aj-feat-sm-thumb', 'loading' => 'eager' ] );
+                            else : ?>
+                                <div class="aj-feat-sm-thumb"><?php echo sw_nothumb(); ?></div>
+                            <?php endif;
                         endif;
                         $sm_cats = get_the_category( $p->ID );
                         if ( $sm_cats ) : ?>
@@ -114,8 +118,12 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                     $fc_cat  = $fc_cats ? $fc_cats[0] : null;
                     ?>
                     <article>
-                        <?php if ( $aj_feat_show_thumb && has_post_thumbnail( $aj_fc ) ) :
-                            echo get_the_post_thumbnail( $aj_fc, [ 720, 480 ], [ 'class' => 'aj-feat-main-thumb', 'loading' => 'eager' ] );
+                        <?php if ( $aj_feat_show_thumb ) :
+                            if ( has_post_thumbnail( $aj_fc ) ) :
+                                echo get_the_post_thumbnail( $aj_fc, [ 720, 480 ], [ 'class' => 'aj-feat-main-thumb', 'loading' => 'eager' ] );
+                            else : ?>
+                                <div class="aj-feat-main-thumb"><?php echo sw_nothumb(); ?></div>
+                            <?php endif;
                         endif; ?>
                         <?php if ( $fc_cat ) : ?>
                         <a href="<?php echo esc_url( get_category_link( $fc_cat->term_id ) ); ?>" class="aj-feat-main-cat">
@@ -150,27 +158,27 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
             <div>
             <?php if ( is_front_page() || is_home() ) :
                 /* ── 홈: 테마 공통 홈 위젯 렌더링 ── */
-                $lp_grid_map = [
+                $sw_grid_map = [
                     1 => 'grid-cols-1',
                     2 => 'grid-cols-1 md:grid-cols-2',
                     3 => 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
                 ];
-                $lp_span_map = [
+                $sw_span_map = [
                     1 => '',
                     2 => 'md:col-span-2',
                     3 => 'md:col-span-2 lg:col-span-3',
                 ];
-                $lp_cols_default_span = [ 1 => 6, 2 => 3, 3 => 2 ];
-                $lp_widgets = lp_parse_home_widgets();
+                $sw_cols_default_span = [ 1 => 6, 2 => 3, 3 => 2 ];
+                $sw_widgets = sw_parse_home_widgets();
             ?>
                 <div class="aj-widget-block">
                 <div class="space-y-10">
-                <?php foreach ( $lp_widgets as $lp_w ) :
-                    if ( $lp_w['type'] === 'section' ) :
-                        $sec_cols  = (int) ( $lp_w['cols'] ?? 2 );
-                        $sec_title = (string) ( $lp_w['title'] ?? '' );
-                        $sec_items = $lp_w['items'] ?? [];
-                        $sec_def_span = $lp_cols_default_span[ $sec_cols ] ?? 3;
+                <?php foreach ( $sw_widgets as $sw_w ) :
+                    if ( $sw_w['type'] === 'section' ) :
+                        $sec_cols  = (int) ( $sw_w['cols'] ?? 2 );
+                        $sec_title = (string) ( $sw_w['title'] ?? '' );
+                        $sec_items = $sw_w['items'] ?? [];
+                        $sec_def_span = $sw_cols_default_span[ $sec_cols ] ?? 3;
                 ?>
                     <div>
                         <?php if ( ! empty( $sec_title ) ) : ?>
@@ -180,16 +188,16 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                         <?php endif; ?>
                         <div class="grid grid-cols-6 gap-x-8 gap-y-10 items-start">
                             <?php foreach ( $sec_items as $sec_w ) :
-                                $sw_span = lp_width_to_span( $sec_w['width'] ?? '', $sec_def_span );
+                                $sw_span = sw_width_to_span( $sec_w['width'] ?? '', $sec_def_span );
                             ?>
                             <div class="col-span-6 md:col-span-<?php echo (int) $sw_span; ?>">
-                                <?php lp_render_widget_body( $sec_w, $lp_grid_map, $lp_span_map ); ?>
+                                <?php sw_render_widget_body( $sec_w, $sw_grid_map, $sw_span_map ); ?>
                             </div>
                             <?php endforeach; ?>
                         </div>
                     </div>
                 <?php else : ?>
-                    <div><?php lp_render_widget_body( $lp_w, $lp_grid_map, $lp_span_map ); ?></div>
+                    <div><?php sw_render_widget_body( $sw_w, $sw_grid_map, $sw_span_map ); ?></div>
                 <?php endif; endforeach; ?>
                 </div>
                 </div><!-- /.aj-widget-block -->
@@ -239,7 +247,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                             <?php the_post_thumbnail( 'medium', [ 'class' => 'aj-card-thumb' ] ); ?>
                         </a>
                         <?php else : ?>
-                        <span class="aj-card-thumb" aria-hidden="true"></span>
+                        <span class="aj-card-thumb" aria-hidden="true"><?php echo sw_nothumb(); ?></span>
                         <?php endif; ?>
                     </article>
                 <?php
@@ -255,7 +263,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
 
                 <!-- 페이지네이션 -->
                 <?php if ( isset( $aj_q ) && $aj_q->max_num_pages > 1 ) : ?>
-                <div class="lp-pagination" style="padding:1.5rem 0;">
+                <div class="sw-pagination" style="padding:1.5rem 0;">
                     <?php
                     echo paginate_links( [
                         'total'     => $aj_q->max_num_pages,
@@ -281,14 +289,14 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                         <h2 class="aj-widget-title">많이 본 기사</h2>
                         <span style="margin-left:auto;font-size:0.68rem;color:var(--aj-amber);font-weight:700;">HOT</span>
                     </div>
-                    <?php echo lp_aj_hot_news_html(); ?>
+                    <?php echo sw_aj_hot_news_html(); ?>
                 </div>
 
                 <!-- 추천 기사 (둥근 썸네일) 위젯 -->
                 <?php
-                $aj_picks_custom  = get_theme_mod( 'lp_aj_picks_title', '' );
-                $aj_picks_cat_label = get_theme_mod( 'lp_aj_picks_cat', '' )
-                    ? get_category_by_slug( get_theme_mod( 'lp_aj_picks_cat', '' ) )
+                $aj_picks_custom  = get_theme_mod( 'sw_aj_picks_title', '' );
+                $aj_picks_cat_label = get_theme_mod( 'sw_aj_picks_cat', '' )
+                    ? get_category_by_slug( get_theme_mod( 'sw_aj_picks_cat', '' ) )
                     : null;
                 $aj_picks_title = $aj_picks_custom
                     ? esc_html( $aj_picks_custom )
@@ -299,11 +307,11 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                         <span class="aj-widget-mark"></span>
                         <h2 class="aj-widget-title"><?php echo $aj_picks_title; ?></h2>
                     </div>
-                    <?php echo lp_aj_picks_html(); ?>
+                    <?php echo sw_aj_picks_html(); ?>
                 </div>
 
                 <!-- 사이드 배너 -->
-                <?php $aj_banner_side = get_theme_mod( 'lp_banner_side', '' ); ?>
+                <?php $aj_banner_side = get_theme_mod( 'sw_banner_side', '' ); ?>
                 <?php if ( $aj_banner_side ) : ?>
                 <div style="overflow:hidden;"><?php echo $aj_banner_side; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
                 <?php endif; ?>
@@ -316,15 +324,15 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
 
 <?php get_footer(); return; ?>
 <?php else : /* 나머지 스킨 — 기존 레이아웃 */ ?>
-    <main class="flex-grow <?php echo $lp_main_class; ?>">
+    <main class="flex-grow <?php echo $sw_main_class; ?>">
         <div class="<?php echo $container_class; ?> grid grid-cols-1 lg:grid-cols-4 gap-8">
 
-            <div class="lg:col-span-3 min-h-[500px] <?php echo $lp_content_class; ?>">
+            <div class="lg:col-span-3 min-h-[500px] <?php echo $sw_content_class; ?>">
                 
                 <?php if (is_front_page() || is_home()) : ?>
                     <!-- 프론트 페이지 뉴스 위젯 (Breaking News) -->
                     <div class="mb-12">
-                        <h2 class="text-2xl font-black mb-6 border-b-2 border-slate-900 pb-3 flex items-center gap-2 lp-section-head">
+                        <h2 class="text-2xl font-black mb-6 border-b-2 border-slate-900 pb-3 flex items-center gap-2 sw-section-head">
                             <span class="w-2 h-6 bg-red-600 inline-block"></span> Breaking News
                         </h2>
                         <?php
@@ -338,10 +346,10 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                     echo '<div class="md:row-span-2 group">';
                                     if(has_post_thumbnail()) {
                                         echo '<a href="' . get_permalink() . '" class="block overflow-hidden rounded-xl mb-4" style="height:18rem;">';
-                                        the_post_thumbnail('large', ['class' => 'lp-bn-thumb-main', 'style' => 'width:100%;height:100%;object-fit:cover;display:block;']);
+                                        the_post_thumbnail('large', ['class' => 'sw-bn-thumb-main', 'style' => 'width:100%;height:100%;object-fit:cover;display:block;']);
                                         echo '</a>';
                                     } else {
-                                        echo '<div class="w-full bg-slate-200 rounded-xl mb-4 flex items-center justify-center text-slate-400" style="height:18rem;">No Image</div>';
+                                        echo '<div class="w-full bg-slate-200 rounded-xl mb-4 flex items-center justify-center text-slate-400" style="height:18rem;">' . sw_nothumb() . '</div>';
                                     }
                                     echo '<h3 class="text-3xl font-bold group-hover:text-blue-600 transition tracking-tight leading-tight mb-3"><a href="'.get_permalink().'">'.get_the_title().'</a></h3>';
                                     echo '<p class="text-slate-600 line-clamp-3 leading-relaxed">'.get_the_excerpt().'</p>';
@@ -355,7 +363,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                         the_post_thumbnail('medium', ['style' => 'width:100%;height:100%;object-fit:cover;display:block;']);
                                         echo '</a>';
                                     } else {
-                                        echo '<div class="flex-shrink-0 bg-slate-200 rounded-lg flex items-center justify-center text-slate-400 text-xs" style="width:8rem;height:6rem;">No Image</div>';
+                                        echo '<div class="flex-shrink-0 bg-slate-200 rounded-lg flex items-center justify-center text-slate-400 text-xs" style="width:8rem;height:6rem;">' . sw_nothumb() . '</div>';
                                     }
                                     echo '<div>';
                                     echo '<h3 class="text-lg font-bold group-hover:text-blue-600 transition line-clamp-2 leading-snug"><a href="'.get_permalink().'">'.get_the_title().'</a></h3>';
@@ -374,20 +382,20 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
 
                     <!-- 홈 화면 위젯 (Customizer → 홈 화면 위젯 설정) -->
                     <?php
-                    $lp_grid_map = [
+                    $sw_grid_map = [
                         1 => 'grid-cols-1',
                         2 => 'grid-cols-1 md:grid-cols-2',
                         3 => 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
                     ];
-                    $lp_span_map = [
+                    $sw_span_map = [
                         1 => '',
                         2 => 'md:col-span-2',
                         3 => 'md:col-span-2 lg:col-span-3',
                     ];
 
                     /* ── 단일 위젯 본문 렌더 헬퍼 (functions.php로 이전, 하위 호환 유지) ── */
-                    if ( ! function_exists( 'lp_render_widget_body' ) ) :
-                    function lp_render_widget_body( $w, $grid_map, $span_map ) {
+                    if ( ! function_exists( 'sw_render_widget_body' ) ) :
+                    function sw_render_widget_body( $w, $grid_map, $span_map ) {
                         $wcat   = (int) ( $w['cat']   ?? 0 );
                         $wcols  = max( 1, min( 3, (int) ( $w['cols'] ?? 2 ) ) );
                         $wtitle = (string) ( $w['title'] ?? '' );
@@ -452,11 +460,11 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                 if ( $wcols > 1 ) : ?>
                                     <div class="grid <?php echo esc_attr( $wgrid ); ?> gap-x-8 gap-y-3">
                                         <?php if ( $cq->have_posts() ) : while ( $cq->have_posts() ) : $cq->the_post();
-                                            $lp_th = get_the_post_thumbnail_url( null, 'thumbnail' ); ?>
+                                            $sw_th = get_the_post_thumbnail_url( null, 'thumbnail' ); ?>
                                         <div class="flex items-center gap-3 group">
                                             <a href="<?php the_permalink(); ?>" class="flex-shrink-0 w-16 h-11 overflow-hidden rounded bg-slate-100 block">
-                                                <?php if ( $lp_th ) : ?>
-                                                <img src="<?php echo esc_url( $lp_th ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                <?php if ( $sw_th ) : ?>
+                                                <img src="<?php echo esc_url( $sw_th ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                                                 <?php else : ?>
                                                 <div class="w-full h-full flex items-center justify-center"><svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>
                                                 <?php endif; ?>
@@ -471,11 +479,11 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                 <?php else : ?>
                                     <ul class="space-y-3">
                                         <?php if ( $cq->have_posts() ) : while ( $cq->have_posts() ) : $cq->the_post();
-                                            $lp_th = get_the_post_thumbnail_url( null, 'thumbnail' ); ?>
+                                            $sw_th = get_the_post_thumbnail_url( null, 'thumbnail' ); ?>
                                         <li class="flex items-center gap-3 group">
                                             <a href="<?php the_permalink(); ?>" class="flex-shrink-0 w-20 h-14 overflow-hidden rounded bg-slate-100 block">
-                                                <?php if ( $lp_th ) : ?>
-                                                <img src="<?php echo esc_url( $lp_th ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                <?php if ( $sw_th ) : ?>
+                                                <img src="<?php echo esc_url( $sw_th ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                                                 <?php else : ?>
                                                 <div class="w-full h-full flex items-center justify-center"><svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>
                                                 <?php endif; ?>
@@ -509,11 +517,11 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                         <ul class="space-y-3">
                                             <?php $cq = new WP_Query( [ 'cat' => $lcat->term_id, 'posts_per_page' => $ppc ] );
                                             if ( $cq->have_posts() ) : while ( $cq->have_posts() ) : $cq->the_post();
-                                                $lp_th = get_the_post_thumbnail_url( null, 'thumbnail' ); ?>
+                                                $sw_th = get_the_post_thumbnail_url( null, 'thumbnail' ); ?>
                                             <li class="flex items-center gap-3 group">
                                                 <a href="<?php the_permalink(); ?>" class="flex-shrink-0 w-16 h-11 overflow-hidden rounded bg-slate-100 block">
-                                                    <?php if ( $lp_th ) : ?>
-                                                    <img src="<?php echo esc_url( $lp_th ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                    <?php if ( $sw_th ) : ?>
+                                                    <img src="<?php echo esc_url( $sw_th ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                                                     <?php else : ?>
                                                     <div class="w-full h-full flex items-center justify-center"><svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>
                                                     <?php endif; ?>
@@ -532,24 +540,24 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                 <?php endif; ?>
                             </div>
                         <?php endif;
-                    } // end lp_render_widget_body
+                    } // end sw_render_widget_body
                     endif;
 
-                    /* ── 위젯 데이터 파싱 (functions.php의 lp_parse_home_widgets 사용) ── */
-                    $lp_cols_default_span = [ 1 => 6, 2 => 3, 3 => 2 ];
-                    $lp_widgets = lp_parse_home_widgets();
+                    /* ── 위젯 데이터 파싱 (functions.php의 sw_parse_home_widgets 사용) ── */
+                    $sw_cols_default_span = [ 1 => 6, 2 => 3, 3 => 2 ];
+                    $sw_widgets = sw_parse_home_widgets();
                     ?>
 
                     <!-- ── 위젯 렌더링 ── -->
                     <div class="space-y-10 border-t border-slate-200 pt-8">
-                    <?php foreach ( $lp_widgets as $lp_w ) : ?>
+                    <?php foreach ( $sw_widgets as $sw_w ) : ?>
 
-                        <?php if ( $lp_w['type'] === 'section' ) :
+                        <?php if ( $sw_w['type'] === 'section' ) :
                             /* ── 섹션 그룹: 6열 기준 grid, 각 위젯 span 개별 적용 ── */
-                            $sec_cols  = (int) ( $lp_w['cols'] ?? 2 );
-                            $sec_title = (string) ( $lp_w['title'] ?? '' );
-                            $sec_items = $lp_w['items'] ?? [];
-                            $sec_def_span = $lp_cols_default_span[ $sec_cols ] ?? 3;
+                            $sec_cols  = (int) ( $sw_w['cols'] ?? 2 );
+                            $sec_title = (string) ( $sw_w['title'] ?? '' );
+                            $sec_items = $sw_w['items'] ?? [];
+                            $sec_def_span = $sw_cols_default_span[ $sec_cols ] ?? 3;
                         ?>
                         <div>
                             <?php if ( ! empty( $sec_title ) ) : ?>
@@ -560,17 +568,17 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                             <div class="grid grid-cols-6 gap-x-8 gap-y-10 items-start">
                                 <?php foreach ( $sec_items as $sec_w ) :
                                     $sw_width = $sec_w['width'] ?? '';
-                                    $sw_span  = lp_width_to_span( $sw_width, $sec_def_span );
+                                    $sw_span  = sw_width_to_span( $sw_width, $sec_def_span );
                                 ?>
                                 <div class="col-span-6 md:col-span-<?php echo (int) $sw_span; ?>">
-                                    <?php lp_render_widget_body( $sec_w, $lp_grid_map, $lp_span_map ); ?>
+                                    <?php sw_render_widget_body( $sec_w, $sw_grid_map, $sw_span_map ); ?>
                                 </div>
                                 <?php endforeach; ?>
                             </div>
                         </div>
 
                         <?php else : ?>
-                        <div><?php lp_render_widget_body( $lp_w, $lp_grid_map, $lp_span_map ); ?></div>
+                        <div><?php sw_render_widget_body( $sw_w, $sw_grid_map, $sw_span_map ); ?></div>
                         <?php endif; ?>
 
                     <?php endforeach; ?>
@@ -581,52 +589,54 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                     <?php while (have_posts()) : the_post(); ?>
 
                     <!-- 스티키 기사 정보 바 (position:fixed) + 열독률 진행바 (하단) -->
-                    <div id="lp-sticky-bar" aria-hidden="true">
-                        <div class="lp-sb-inner <?php echo esc_attr($container_class); ?>">
+                    <div id="sw-sticky-bar" aria-hidden="true">
+                        <div class="sw-sb-inner <?php echo esc_attr($container_class); ?>">
 
                             <!-- 로고 -->
-                            <a href="<?php echo esc_url(home_url('/')); ?>" class="lp-sb-logo hidden sm:block">
+                            <a href="<?php echo esc_url(home_url('/')); ?>" class="sw-sb-logo hidden sm:block">
                                 <?php echo esc_html(get_bloginfo('name')); ?>
                             </a>
-                            <span class="lp-sb-sep hidden sm:block"></span>
+                            <span class="sw-sb-sep hidden sm:block"></span>
 
                             <!-- 기사 제목 / 작성자 -->
                             <div class="flex-1 min-w-0">
-                                <p class="lp-sb-title"><?php echo esc_html(get_the_title()); ?></p>
-                                <p class="lp-sb-author"><?php echo esc_html(get_the_author()); ?> 기자 · <?php echo esc_html(get_the_date('Y.m.d')); ?></p>
+                                <p class="sw-sb-title"><?php echo esc_html(get_the_title()); ?></p>
+                                <p class="sw-sb-author"><?php echo esc_html(get_the_author()); ?> 기자 · <?php echo esc_html(get_the_date('Y.m.d')); ?></p>
                             </div>
 
                             <!-- 글자 크기 조절 -->
-                            <div class="lp-font-ctrl hidden sm:flex" title="글자 크기 조절">
-                                <button class="lp-fz-sm" onclick="lpFontSize(-1)" id="lp-fz-small" title="글자 작게">가<sup style="font-size:0.55em;vertical-align:super">−</sup></button>
-                                <button class="lp-fz-md" onclick="lpFontSize(0)"  id="lp-fz-mid"   title="기본 크기">가</button>
-                                <button class="lp-fz-lg" onclick="lpFontSize(1)"  id="lp-fz-large" title="글자 크게">가<sup style="font-size:0.55em;vertical-align:super">+</sup></button>
+                            <div class="sw-font-ctrl hidden sm:flex" title="글자 크기 조절">
+                                <button class="sw-fz-sm" onclick="swFontSize(-1)" id="sw-fz-small" title="글자 작게">가<sup style="font-size:0.55em;vertical-align:super">−</sup></button>
+                                <button class="sw-fz-md" onclick="swFontSize(0)"  id="sw-fz-mid"   title="기본 크기">가</button>
+                                <button class="sw-fz-lg" onclick="swFontSize(1)"  id="sw-fz-large" title="글자 크게">가<sup style="font-size:0.55em;vertical-align:super">+</sup></button>
                             </div>
 
-                            <span class="lp-sb-share-sep hidden sm:block"></span>
+                            <span class="sw-sb-share-sep hidden sm:block"></span>
 
                             <!-- 공유 버튼 -->
                             <div class="flex items-center gap-1">
-                                <button onclick="lpCopyUrl(this)" class="p-1.5 border border-slate-200 rounded hover:bg-slate-50 transition" title="URL 복사">
+                                <button onclick="swCopyUrl(this)" class="p-1.5 border border-slate-200 rounded hover:bg-slate-50 transition" title="URL 복사">
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                                 </button>
-                                <button onclick="lpShare('facebook')" class="p-1.5 bg-[#1877F2] rounded text-white hover:opacity-90 transition" title="페이스북">
+                                <button onclick="swShare('facebook')" class="p-1.5 bg-[#1877F2] rounded text-white hover:opacity-90 transition" title="페이스북">
                                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
                                 </button>
-                                <button onclick="lpShare('twitter')" class="p-1.5 bg-[#1DA1F2] rounded text-white hover:opacity-90 transition" title="트위터">
+                                <button onclick="swShare('twitter')" class="p-1.5 bg-[#1DA1F2] rounded text-white hover:opacity-90 transition" title="트위터">
                                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723 10.054 10.054 0 01-3.127 1.195 4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
                                 </button>
-                                <button onclick="lpShare('kakao')" class="p-1.5 bg-[#FEE500] rounded text-[#000000] hover:opacity-90 transition" title="카카오톡">
+                                <?php if ( function_exists( 'sw_kakao_enabled' ) && sw_kakao_enabled() ) : // 카카오 키가 있을 때만 ?>
+                                <button onclick="swShare('kakao')" class="p-1.5 bg-[#FEE500] rounded text-[#000000] hover:opacity-90 transition" title="카카오톡">
                                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-5.523 0-10 3.5-10 7.824 0 2.735 1.722 5.127 4.318 6.544-.223.784-.81 2.875-.845 3.013-.043.163.056.235.176.155.133-.09 2.83-1.921 3.963-2.686.76.15 1.554.232 2.388.232 5.523 0 10-3.5 10-7.824S17.523 3 12 3z"/></svg>
                                 </button>
+                                <?php endif; ?>
                             </div>
 
                         </div>
                         <!-- 열독률 진행바 — 스티키 바 하단에 고정 -->
-                        <div id="lp-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+                        <div id="sw-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
                     </div>
 
-                        <article class="article-view" id="lp-article">
+                        <article class="article-view" id="sw-article">
                             <header class="border-b border-slate-200 pb-3 mb-4">
                                 <?php
                                 $categories = get_the_category();
@@ -648,22 +658,24 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                     </div>
                                     <div class="flex items-center gap-1.5">
                                         <!-- 글자 크기 조절 (기사 헤더) -->
-                                        <div class="lp-font-ctrl" title="글자 크기 조절">
-                                            <button class="lp-fz-sm" onclick="lpFontSize(-1)" id="lp-hdr-fz-small" title="글자 작게">가<sup style="font-size:0.55em;vertical-align:super">−</sup></button>
-                                            <button class="lp-fz-md" onclick="lpFontSize(0)"  id="lp-hdr-fz-mid"   title="기본 크기">가</button>
-                                            <button class="lp-fz-lg" onclick="lpFontSize(1)"  id="lp-hdr-fz-large" title="글자 크게">가<sup style="font-size:0.55em;vertical-align:super">+</sup></button>
+                                        <div class="sw-font-ctrl" title="글자 크기 조절">
+                                            <button class="sw-fz-sm" onclick="swFontSize(-1)" id="sw-hdr-fz-small" title="글자 작게">가<sup style="font-size:0.55em;vertical-align:super">−</sup></button>
+                                            <button class="sw-fz-md" onclick="swFontSize(0)"  id="sw-hdr-fz-mid"   title="기본 크기">가</button>
+                                            <button class="sw-fz-lg" onclick="swFontSize(1)"  id="sw-hdr-fz-large" title="글자 크게">가<sup style="font-size:0.55em;vertical-align:super">+</sup></button>
                                         </div>
                                         <span class="w-px h-5 bg-slate-200"></span>
                                         <button onclick="window.print()" class="p-1.5 border border-slate-200 rounded hover:bg-slate-50 transition" title="프린트"><svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg></button>
-                                        <button onclick="lpCopyUrl(this)" class="p-1.5 border border-slate-200 rounded hover:bg-slate-50 transition" title="URL 복사"><svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg></button>
-                                        <button onclick="lpShare('facebook')" class="p-1.5 bg-[#1877F2] rounded text-white hover:opacity-90 transition" title="페이스북"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></button>
-                                        <button onclick="lpShare('twitter')" class="p-1.5 bg-[#1DA1F2] rounded text-white hover:opacity-90 transition" title="트위터"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723 10.054 10.054 0 01-3.127 1.195 4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg></button>
-                                        <button onclick="lpShare('kakao')" class="p-1.5 bg-[#FEE500] rounded text-[#000000] hover:opacity-90 transition" title="카카오톡"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-5.523 0-10 3.5-10 7.824 0 2.735 1.722 5.127 4.318 6.544-.223.784-.81 2.875-.845 3.013-.043.163.056.235.176.155.133-.09 2.83-1.921 3.963-2.686.76.15 1.554.232 2.388.232 5.523 0 10-3.5 10-7.824S17.523 3 12 3z"/></svg></button>
+                                        <button onclick="swCopyUrl(this)" class="p-1.5 border border-slate-200 rounded hover:bg-slate-50 transition" title="URL 복사"><svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg></button>
+                                        <button onclick="swShare('facebook')" class="p-1.5 bg-[#1877F2] rounded text-white hover:opacity-90 transition" title="페이스북"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></button>
+                                        <button onclick="swShare('twitter')" class="p-1.5 bg-[#1DA1F2] rounded text-white hover:opacity-90 transition" title="트위터"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723 10.054 10.054 0 01-3.127 1.195 4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg></button>
+                                        <?php if ( function_exists( 'sw_kakao_enabled' ) && sw_kakao_enabled() ) : // 카카오 키가 있을 때만 ?>
+                                        <button onclick="swShare('kakao')" class="p-1.5 bg-[#FEE500] rounded text-[#000000] hover:opacity-90 transition" title="카카오톡"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-5.523 0-10 3.5-10 7.824 0 2.735 1.722 5.127 4.318 6.544-.223.784-.81 2.875-.845 3.013-.043.163.056.235.176.155.133-.09 2.83-1.921 3.963-2.686.76.15 1.554.232 2.388.232 5.523 0 10-3.5 10-7.824S17.523 3 12 3z"/></svg></button>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </header>
                             
-                            <div id="lp-article-body" class="text-slate-800 text-lg leading-relaxed mb-12 break-words" style="line-height: 1.85;">
+                            <div id="sw-article-body" class="text-slate-800 text-lg leading-relaxed mb-12 break-words" style="line-height: 1.85;">
                                 <?php 
                                 if(has_post_thumbnail()) {
                                     echo '<figure class="mb-10 text-center">';
@@ -673,6 +685,8 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                         echo '<figcaption class="text-sm text-slate-500 mt-3">' . esc_html($caption) . '</figcaption>';
                                     }
                                     echo '</figure>';
+                                } else {
+                                    echo '<figure class="mb-10"><div class="w-full max-w-3xl mx-auto aspect-video rounded shadow-sm bg-slate-100">' . sw_nothumb() . '</div></figure>';
                                 }
                                 the_content(); 
                                 ?>
@@ -680,51 +694,51 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
 
                             <?php // ── 기사 반응 (Reaction) ──────────────────────── ?>
                             <?php
-                            $lp_rx_types    = lp_reaction_types();
-                            $lp_rx_counts   = get_post_meta( get_the_ID(), 'lp_reactions', true );
-                            if ( ! is_array( $lp_rx_counts ) ) $lp_rx_counts = [];
-                            $lp_rx_user     = lp_get_user_reactions( get_the_ID() );
-                            $lp_rx_nonce    = wp_create_nonce( 'lp_reaction_nonce' );
-                            $lp_rx_ajax_url = esc_url( admin_url( 'admin-ajax.php' ) );
-                            $lp_rx_post_id  = get_the_ID();
-                            $lp_rx_logged   = is_user_logged_in();
+                            $sw_rx_types    = sw_reaction_types();
+                            $sw_rx_counts   = get_post_meta( get_the_ID(), 'sw_reactions', true );
+                            if ( ! is_array( $sw_rx_counts ) ) $sw_rx_counts = [];
+                            $sw_rx_user     = sw_get_user_reactions( get_the_ID() );
+                            $sw_rx_nonce    = wp_create_nonce( 'sw_reaction_nonce' );
+                            $sw_rx_ajax_url = esc_url( admin_url( 'admin-ajax.php' ) );
+                            $sw_rx_post_id  = get_the_ID();
+                            $sw_rx_logged   = is_user_logged_in();
                             ?>
                             <div class="mt-10 mb-2 p-6 bg-gradient-to-br from-slate-50 to-blue-50/40 border border-slate-200 rounded-2xl">
                                 <p class="text-center text-sm font-semibold text-slate-700 mb-5">
                                     이 기사, 어떠셨나요?
                                     <span class="text-slate-400 font-normal">· 반응을 선택해 주세요</span>
                                 </p>
-                                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="lp-reaction-grid">
-                                    <?php foreach ( $lp_rx_types as $lp_rx_key => $lp_rx_info ) :
-                                        $lp_is_active = in_array( $lp_rx_key, $lp_rx_user, true );
-                                        $lp_count     = intval( $lp_rx_counts[ $lp_rx_key ] ?? 0 );
+                                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="sw-reaction-grid">
+                                    <?php foreach ( $sw_rx_types as $sw_rx_key => $sw_rx_info ) :
+                                        $sw_is_active = in_array( $sw_rx_key, $sw_rx_user, true );
+                                        $sw_count     = intval( $sw_rx_counts[ $sw_rx_key ] ?? 0 );
                                     ?>
                                     <button type="button"
-                                        class="lp-rx-btn group flex flex-col items-center gap-1.5 py-3.5 px-2 rounded-xl border-2 cursor-pointer transition-all duration-150
-                                               <?php echo $lp_is_active
+                                        class="sw-rx-btn group flex flex-col items-center gap-1.5 py-3.5 px-2 rounded-xl border-2 cursor-pointer transition-all duration-150
+                                               <?php echo $sw_is_active
                                                    ? 'border-blue-500 bg-blue-50 shadow-sm'
                                                    : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/60 hover:shadow-sm'; ?>"
-                                        data-type="<?php echo esc_attr( $lp_rx_key ); ?>"
-                                        data-post="<?php echo esc_attr( $lp_rx_post_id ); ?>"
-                                        data-nonce="<?php echo esc_attr( $lp_rx_nonce ); ?>"
-                                        data-ajax="<?php echo $lp_rx_ajax_url; ?>"
-                                        data-active="<?php echo $lp_is_active ? '1' : '0'; ?>"
-                                        data-logged="<?php echo $lp_rx_logged ? '1' : '0'; ?>"
-                                        aria-pressed="<?php echo $lp_is_active ? 'true' : 'false'; ?>"
-                                        title="<?php echo esc_attr( $lp_rx_info['label'] ); ?>">
+                                        data-type="<?php echo esc_attr( $sw_rx_key ); ?>"
+                                        data-post="<?php echo esc_attr( $sw_rx_post_id ); ?>"
+                                        data-nonce="<?php echo esc_attr( $sw_rx_nonce ); ?>"
+                                        data-ajax="<?php echo $sw_rx_ajax_url; ?>"
+                                        data-active="<?php echo $sw_is_active ? '1' : '0'; ?>"
+                                        data-logged="<?php echo $sw_rx_logged ? '1' : '0'; ?>"
+                                        aria-pressed="<?php echo $sw_is_active ? 'true' : 'false'; ?>"
+                                        title="<?php echo esc_attr( $sw_rx_info['label'] ); ?>">
                                         <span class="text-2xl leading-none group-active:scale-125 transition-transform select-none"
-                                              aria-hidden="true"><?php echo $lp_rx_info['emoji']; ?></span>
+                                              aria-hidden="true"><?php echo $sw_rx_info['icon']; ?></span>
                                         <span class="text-[11px] font-medium text-slate-600 leading-tight text-center">
-                                            <?php echo esc_html( $lp_rx_info['label'] ); ?>
+                                            <?php echo esc_html( $sw_rx_info['label'] ); ?>
                                         </span>
-                                        <span class="lp-rx-count min-h-[1rem] text-xs font-bold tabular-nums
-                                                     <?php echo $lp_is_active ? 'text-blue-600' : 'text-slate-400'; ?>">
-                                            <?php echo $lp_count > 0 ? number_format( $lp_count ) : ''; ?>
+                                        <span class="sw-rx-count min-h-[1rem] text-xs font-bold tabular-nums
+                                                     <?php echo $sw_is_active ? 'text-blue-600' : 'text-slate-400'; ?>">
+                                            <?php echo $sw_count > 0 ? number_format( $sw_count ) : ''; ?>
                                         </span>
                                     </button>
                                     <?php endforeach; ?>
                                 </div>
-                                <?php if ( ! $lp_rx_logged ) : ?>
+                                <?php if ( ! $sw_rx_logged ) : ?>
                                 <p class="text-center text-[11px] text-slate-400 mt-4">
                                     <a href="<?php echo esc_url( wp_login_url( get_permalink() ) ); ?>"
                                        class="text-blue-500 hover:underline">로그인</a> 후 반응을 취소하거나 변경할 수 있습니다.
@@ -735,24 +749,24 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                             <script>
                             (function () {
                                 /* 비로그인 전용 localStorage 키 (포스트별 분리) */
-                                var LS_KEY  = 'lp_reacted_<?php echo $lp_rx_post_id; ?>';
+                                var LS_KEY  = 'sw_reacted_<?php echo $sw_rx_post_id; ?>';
                                 var reacted = {};
                                 try { reacted = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) {}
 
                                 /* 비로그인: 페이지 로드 시 localStorage 기준으로 활성 상태 복원 */
-                                <?php if ( ! $lp_rx_logged ) : ?>
-                                document.querySelectorAll('#lp-reaction-grid .lp-rx-btn').forEach(function (btn) {
+                                <?php if ( ! $sw_rx_logged ) : ?>
+                                document.querySelectorAll('#sw-reaction-grid .sw-rx-btn').forEach(function (btn) {
                                     if (!reacted[btn.dataset.type]) return;
                                     btn.classList.add('border-blue-500', 'bg-blue-50', 'shadow-sm');
                                     btn.classList.remove('border-slate-200', 'bg-white');
                                     btn.dataset.active = '1';
                                     btn.setAttribute('aria-pressed', 'true');
-                                    var c = btn.querySelector('.lp-rx-count');
+                                    var c = btn.querySelector('.sw-rx-count');
                                     c.classList.replace('text-slate-400', 'text-blue-600');
                                 });
                                 <?php endif; ?>
 
-                                document.querySelectorAll('#lp-reaction-grid .lp-rx-btn').forEach(function (btn) {
+                                document.querySelectorAll('#sw-reaction-grid .sw-rx-btn').forEach(function (btn) {
                                     btn.addEventListener('click', function () {
                                         var type   = btn.dataset.type;
                                         var active = btn.dataset.active === '1';
@@ -766,7 +780,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                         btn.disabled = true;
 
                                         var fd = new FormData();
-                                        fd.append('action',  'lp_react');
+                                        fd.append('action',  'sw_react');
                                         fd.append('nonce',   btn.dataset.nonce);
                                         fd.append('post_id', btn.dataset.post);
                                         fd.append('type',    type);
@@ -778,7 +792,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
 
                                                 var nowActive = res.data.active;
                                                 var count     = res.data.count;
-                                                var countEl   = btn.querySelector('.lp-rx-count');
+                                                var countEl   = btn.querySelector('.sw-rx-count');
 
                                                 if (nowActive) {
                                                     btn.classList.add('border-blue-500', 'bg-blue-50', 'shadow-sm');
@@ -799,12 +813,12 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
 
                                                 /* 교체된 이전 반응 버튼 UI 초기화 (로그인 사용자 교체 시) */
                                                 if (res.data.prev_type) {
-                                                    var prevBtn = document.querySelector('#lp-reaction-grid .lp-rx-btn[data-type="' + res.data.prev_type + '"]');
+                                                    var prevBtn = document.querySelector('#sw-reaction-grid .sw-rx-btn[data-type="' + res.data.prev_type + '"]');
                                                     if (prevBtn) {
                                                         prevBtn.classList.remove('border-blue-500', 'bg-blue-50', 'shadow-sm');
                                                         prevBtn.classList.add('border-slate-200', 'bg-white',
                                                                               'hover:border-blue-300', 'hover:bg-blue-50/60', 'hover:shadow-sm');
-                                                        var prevCountEl = prevBtn.querySelector('.lp-rx-count');
+                                                        var prevCountEl = prevBtn.querySelector('.sw-rx-count');
                                                         prevCountEl.classList.replace('text-blue-600', 'text-slate-400');
                                                         prevCountEl.textContent = res.data.prev_count > 0 ? res.data.prev_count.toLocaleString('ko-KR') : '';
                                                         prevBtn.setAttribute('aria-pressed', 'false');
@@ -827,22 +841,22 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                             </script>
 
                             <?php
-                            $lp_author_id  = get_the_author_meta('ID');
-                            $lp_author_url = get_author_posts_url($lp_author_id);
-                            $lp_reporter_bio = get_the_author_meta('lara_reporter_bio');
+                            $sw_author_id  = get_the_author_meta('ID');
+                            $sw_author_url = get_author_posts_url($sw_author_id);
+                            $sw_reporter_bio = get_the_author_meta('sw_reporter_bio');
                             ?>
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 text-sm text-slate-600 mt-12">
-                                <a href="<?php echo esc_url($lp_author_url); ?>"
+                                <a href="<?php echo esc_url($sw_author_url); ?>"
                                    class="w-16 h-16 bg-slate-200 rounded-full overflow-hidden flex items-center justify-center text-slate-400 flex-shrink-0 shadow-inner hover:ring-2 hover:ring-blue-400 hover:ring-offset-2 transition">
-                                    <?php echo get_avatar($lp_author_id, 64); ?>
+                                    <?php echo get_avatar($sw_author_id, 64); ?>
                                 </a>
                                 <div class="flex-grow text-center sm:text-left">
-                                    <a href="<?php echo esc_url($lp_author_url); ?>"
+                                    <a href="<?php echo esc_url($sw_author_url); ?>"
                                        class="font-bold text-slate-900 text-base mb-1 hover:text-blue-600 transition inline-block">
                                         <?php the_author(); ?> 기자
                                     </a>
-                                    <p class="text-slate-500 mb-3"><?php echo esc_html($lp_reporter_bio ?: '항상 정확하고 빠른 소식을 전해드리겠습니다.'); ?></p>
-                                    <a href="<?php echo esc_url($lp_author_url); ?>"
+                                    <p class="text-slate-500 mb-3"><?php echo esc_html($sw_reporter_bio ?: '항상 정확하고 빠른 소식을 전해드리겠습니다.'); ?></p>
+                                    <a href="<?php echo esc_url($sw_author_url); ?>"
                                        class="inline-block text-xs text-blue-600 border border-blue-200 bg-white px-3 py-1.5 rounded hover:bg-blue-50 transition">
                                         이 기자의 다른 기사 보기
                                     </a>
@@ -860,63 +874,63 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                             // ── 기사 댓글 섹션 (투트랙) ──────────────────────
                             // Track 1: 승인된 댓글 (전체 공개)
                             // Track 2: 전체 댓글 관리 (moderate_comments 권한자 전용)
-                            $lp_cm_is_admin = current_user_can( 'moderate_comments' );
+                            $sw_cm_is_admin = current_user_can( 'moderate_comments' );
 
                             // Track 1 — 승인된 댓글
-                            $lp_approved_comments = get_comments( [
+                            $sw_approved_comments = get_comments( [
                                 'post_id' => get_the_ID(),
                                 'status'  => 'approve',
                                 'order'   => 'ASC',
                             ] );
-                            $lp_approved_count = count( $lp_approved_comments );
+                            $sw_approved_count = count( $sw_approved_comments );
 
                             // Track 2 — 전체 댓글 (관리자 전용): 승인 + 보류 + 스팸 병합
-                            $lp_all_comments = [];
-                            $lp_all_count    = 0;
-                            $lp_pending_count = 0;
-                            if ( $lp_cm_is_admin ) {
-                                $lp_hold_comments = get_comments( [
+                            $sw_all_comments = [];
+                            $sw_all_count    = 0;
+                            $sw_pending_count = 0;
+                            if ( $sw_cm_is_admin ) {
+                                $sw_hold_comments = get_comments( [
                                     'post_id' => get_the_ID(),
                                     'status'  => 'hold',
                                     'order'   => 'ASC',
                                 ] );
-                                $lp_spam_comments = get_comments( [
+                                $sw_spam_comments = get_comments( [
                                     'post_id' => get_the_ID(),
                                     'status'  => 'spam',
                                     'order'   => 'ASC',
                                 ] );
-                                $lp_all_comments  = array_merge( $lp_approved_comments, $lp_hold_comments, $lp_spam_comments );
-                                usort( $lp_all_comments, function ( $a, $b ) {
+                                $sw_all_comments  = array_merge( $sw_approved_comments, $sw_hold_comments, $sw_spam_comments );
+                                usort( $sw_all_comments, function ( $a, $b ) {
                                     return strcmp( $a->comment_date, $b->comment_date );
                                 } );
-                                $lp_all_count     = count( $lp_all_comments );
-                                $lp_pending_count = count( $lp_hold_comments );
+                                $sw_all_count     = count( $sw_all_comments );
+                                $sw_pending_count = count( $sw_hold_comments );
                             }
 
                             // 상태 배지 맵 (comment_approved 컬럼 값 기준)
-                            $lp_status_map = [
+                            $sw_status_map = [
                                 '1'    => [ 'label' => '승인됨',    'cls' => 'bg-green-100 text-green-700 border-green-200' ],
                                 '0'    => [ 'label' => '검토 대기', 'cls' => 'bg-amber-100 text-amber-700 border-amber-200' ],
                                 'spam' => [ 'label' => '스팸',      'cls' => 'bg-red-100   text-red-700   border-red-200'   ],
                             ];
 
                             // 모더레이션 폼 출력 헬퍼
-                            $lp_post_url = get_permalink();
-                            $lp_mod_form = function ( $cm_id, $action, $label, $btn_cls ) use ( $lp_post_url ) {
-                                $nonce    = wp_create_nonce( 'lara_moderate_comment_' . $cm_id );
-                                $redirect = esc_url( $lp_post_url . '#lp-comments' );
+                            $sw_post_url = get_permalink();
+                            $sw_mod_form = function ( $cm_id, $action, $label, $btn_cls ) use ( $sw_post_url ) {
+                                $nonce    = wp_create_nonce( 'sw_moderate_comment_' . $cm_id );
+                                $redirect = esc_url( $sw_post_url . '#sw-comments' );
                                 echo '<form method="POST" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="inline">';
-                                echo '<input type="hidden" name="action"       value="lara_moderate_comment">';
+                                echo '<input type="hidden" name="action"       value="sw_moderate_comment">';
                                 echo '<input type="hidden" name="comment_id"   value="' . esc_attr( $cm_id ) . '">';
                                 echo '<input type="hidden" name="mod_action"   value="' . esc_attr( $action ) . '">';
                                 echo '<input type="hidden" name="redirect_to"  value="' . $redirect . '">';
-                                echo '<input type="hidden" name="lara_mod_nonce" value="' . esc_attr( $nonce ) . '">';
-                                echo '<button type="submit" class="' . esc_attr( $btn_cls ) . '">' . esc_html( $label ) . '</button>';
+                                echo '<input type="hidden" name="sw_mod_nonce" value="' . esc_attr( $nonce ) . '">';
+                                echo '<button type="submit" class="' . esc_attr( $btn_cls ) . '">' . ( '승인' === $label ? sw_svg( 'check' ) . ' ' : '' ) . esc_html( $label ) . '</button>';
                                 echo '</form>';
                             };
                             ?>
-                            <?php if ( comments_open() || $lp_approved_count || $lp_cm_is_admin ) : ?>
-                            <section id="lp-comments" class="mt-14 pt-10 border-t border-slate-200">
+                            <?php if ( comments_open() || $sw_approved_count || $sw_cm_is_admin ) : ?>
+                            <section id="sw-comments" class="mt-14 pt-10 border-t border-slate-200">
 
                                 <!-- 댓글 섹션 헤더 + 탭 스위처 -->
                                 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -928,19 +942,19 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                     </h3>
                                     <!-- 탭 버튼 -->
                                     <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-1 text-sm font-medium" role="tablist">
-                                        <button id="lp-tab-approved" role="tab" aria-selected="true" aria-controls="lp-panel-approved"
-                                            class="lp-cm-tab px-3 py-1.5 rounded-md bg-white shadow-sm text-slate-800 transition-all">
+                                        <button id="sw-tab-approved" role="tab" aria-selected="true" aria-controls="sw-panel-approved"
+                                            class="sw-cm-tab px-3 py-1.5 rounded-md bg-white shadow-sm text-slate-800 transition-all">
                                             승인된 댓글
-                                            <span class="ml-1 font-bold text-blue-600"><?php echo $lp_approved_count; ?></span>
+                                            <span class="ml-1 font-bold text-blue-600"><?php echo $sw_approved_count; ?></span>
                                         </button>
-                                        <?php if ( $lp_cm_is_admin ) : ?>
-                                        <button id="lp-tab-all" role="tab" aria-selected="false" aria-controls="lp-panel-all"
-                                            class="lp-cm-tab relative px-3 py-1.5 rounded-md text-slate-500 hover:text-slate-800 transition-all">
+                                        <?php if ( $sw_cm_is_admin ) : ?>
+                                        <button id="sw-tab-all" role="tab" aria-selected="false" aria-controls="sw-panel-all"
+                                            class="sw-cm-tab relative px-3 py-1.5 rounded-md text-slate-500 hover:text-slate-800 transition-all">
                                             전체 댓글
-                                            <span class="ml-1 font-bold <?php echo $lp_pending_count > 0 ? 'text-amber-600' : 'text-slate-400'; ?>">
-                                                <?php echo $lp_all_count; ?>
+                                            <span class="ml-1 font-bold <?php echo $sw_pending_count > 0 ? 'text-amber-600' : 'text-slate-400'; ?>">
+                                                <?php echo $sw_all_count; ?>
                                             </span>
-                                            <?php if ( $lp_pending_count > 0 ) : ?>
+                                            <?php if ( $sw_pending_count > 0 ) : ?>
                                             <span class="absolute -top-0.5 -right-0.5 flex h-3 w-3">
                                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                                                 <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
@@ -952,40 +966,40 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                 </div>
 
                                 <!-- ══ Track 1: 승인된 댓글 패널 ══ -->
-                                <div id="lp-panel-approved" role="tabpanel" aria-labelledby="lp-tab-approved">
+                                <div id="sw-panel-approved" role="tabpanel" aria-labelledby="sw-tab-approved">
 
-                                    <?php if ( $lp_approved_comments ) : ?>
+                                    <?php if ( $sw_approved_comments ) : ?>
                                     <div class="space-y-3 mb-8">
-                                        <?php foreach ( $lp_approved_comments as $lp_cm ) :
-                                            $lp_is_own = is_user_logged_in() && (int) $lp_cm->user_id === get_current_user_id();
+                                        <?php foreach ( $sw_approved_comments as $sw_cm ) :
+                                            $sw_is_own = is_user_logged_in() && (int) $sw_cm->user_id === get_current_user_id();
                                         ?>
                                         <div class="flex gap-3 p-4 bg-white border border-slate-100 rounded-xl shadow-sm">
                                             <div class="w-9 h-9 rounded-full overflow-hidden flex-shrink-0">
-                                                <?php echo get_avatar( $lp_cm->comment_author_email, 36 ); ?>
+                                                <?php echo get_avatar( $sw_cm->comment_author_email, 36 ); ?>
                                             </div>
                                             <div class="flex-1 min-w-0">
                                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                                                    <span class="font-semibold text-sm text-slate-800"><?php echo esc_html( $lp_cm->comment_author ); ?></span>
-                                                    <span class="text-xs text-slate-400 flex-shrink-0"><?php echo esc_html( mysql2date( 'Y.m.d H:i', $lp_cm->comment_date ) ); ?></span>
+                                                    <span class="font-semibold text-sm text-slate-800"><?php echo esc_html( $sw_cm->comment_author ); ?></span>
+                                                    <span class="text-xs text-slate-400 flex-shrink-0"><?php echo esc_html( mysql2date( 'Y.m.d H:i', $sw_cm->comment_date ) ); ?></span>
                                                 </div>
                                                 <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">
-                                                    <?php echo esc_html( $lp_cm->comment_content ); ?>
+                                                    <?php echo esc_html( $sw_cm->comment_content ); ?>
                                                 </p>
-                                                <?php if ( $lp_is_own || $lp_cm_is_admin ) : ?>
+                                                <?php if ( $sw_is_own || $sw_cm_is_admin ) : ?>
                                                 <div class="flex items-center gap-2 mt-2 justify-end">
-                                                    <?php if ( $lp_cm_is_admin ) :
-                                                        $lp_mod_form(
-                                                            $lp_cm->comment_ID, 'hold', '보류',
+                                                    <?php if ( $sw_cm_is_admin ) :
+                                                        $sw_mod_form(
+                                                            $sw_cm->comment_ID, 'hold', '보류',
                                                             'text-xs text-slate-400 hover:text-amber-600 border border-transparent hover:border-amber-300 px-2 py-0.5 rounded transition'
                                                         );
                                                     endif; ?>
                                                     <form method="POST" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
                                                           class="inline"
                                                           onsubmit="return confirm('이 댓글을 삭제하시겠습니까?');">
-                                                        <input type="hidden" name="action"      value="lara_delete_article_comment">
-                                                        <input type="hidden" name="comment_id"  value="<?php echo esc_attr( $lp_cm->comment_ID ); ?>">
-                                                        <input type="hidden" name="redirect_to" value="<?php echo esc_url( get_permalink() . '#lp-comments' ); ?>">
-                                                        <?php wp_nonce_field( 'lara_delete_comment_' . $lp_cm->comment_ID, 'lara_del_nonce' ); ?>
+                                                        <input type="hidden" name="action"      value="sw_delete_article_comment">
+                                                        <input type="hidden" name="comment_id"  value="<?php echo esc_attr( $sw_cm->comment_ID ); ?>">
+                                                        <input type="hidden" name="redirect_to" value="<?php echo esc_url( get_permalink() . '#sw-comments' ); ?>">
+                                                        <?php wp_nonce_field( 'sw_delete_comment_' . $sw_cm->comment_ID, 'sw_del_nonce' ); ?>
                                                         <button type="submit" class="text-xs text-slate-400 hover:text-red-500 transition">삭제</button>
                                                     </form>
                                                 </div>
@@ -1010,7 +1024,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                                 </div>
                                                 <form method="POST" action="<?php echo esc_url( site_url( '/wp-comments-post.php' ) ); ?>" class="flex-1">
                                                     <input type="hidden" name="comment_post_ID" value="<?php the_ID(); ?>">
-                                                    <input type="hidden" name="redirect_to"     value="<?php echo esc_url( get_permalink() . '#lp-comments' ); ?>">
+                                                    <input type="hidden" name="redirect_to"     value="<?php echo esc_url( get_permalink() . '#sw-comments' ); ?>">
                                                     <textarea name="comment" required rows="3"
                                                         placeholder="댓글을 입력하세요..."
                                                         class="w-full border border-slate-200 bg-white rounded-lg px-3 py-2.5 text-sm text-slate-800 resize-none focus:outline-none focus:ring-2 focus:ring-blue-300 transition"></textarea>
@@ -1029,7 +1043,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                         <?php else : ?>
                                         <div class="text-center py-8 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-500">
                                             댓글을 작성하려면
-                                            <a href="<?php echo esc_url( wp_login_url( get_permalink() . '#lp-comments' ) ); ?>"
+                                            <a href="<?php echo esc_url( wp_login_url( get_permalink() . '#sw-comments' ) ); ?>"
                                                class="text-blue-600 font-medium hover:underline">로그인</a>이 필요합니다.
                                         </div>
                                         <?php endif; ?>
@@ -1037,11 +1051,11 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                     <p class="text-sm text-slate-400 text-center py-4">이 기사에는 댓글을 달 수 없습니다.</p>
                                     <?php endif; ?>
 
-                                </div><!-- #lp-panel-approved -->
+                                </div><!-- #sw-panel-approved -->
 
                                 <!-- ══ Track 2: 전체 댓글 관리 패널 (관리자 전용) ══ -->
-                                <?php if ( $lp_cm_is_admin ) : ?>
-                                <div id="lp-panel-all" role="tabpanel" aria-labelledby="lp-tab-all" hidden>
+                                <?php if ( $sw_cm_is_admin ) : ?>
+                                <div id="sw-panel-all" role="tabpanel" aria-labelledby="sw-tab-all" hidden>
 
                                     <!-- 관리자 안내 -->
                                     <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 mb-5 text-xs text-amber-800">
@@ -1053,87 +1067,87 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
 
                                     <!-- 상태별 요약 카운트 -->
                                     <?php
-                                    $lp_cnt = [ 'approve' => 0, 'hold' => 0, 'spam' => 0 ];
-                                    foreach ( $lp_all_comments as $_cm ) {
+                                    $sw_cnt = [ 'approve' => 0, 'hold' => 0, 'spam' => 0 ];
+                                    foreach ( $sw_all_comments as $_cm ) {
                                         $st = $_cm->comment_approved;
-                                        if ( $st === '1' )      $lp_cnt['approve']++;
-                                        elseif ( $st === '0' )  $lp_cnt['hold']++;
-                                        elseif ( $st === 'spam' ) $lp_cnt['spam']++;
+                                        if ( $st === '1' )      $sw_cnt['approve']++;
+                                        elseif ( $st === '0' )  $sw_cnt['hold']++;
+                                        elseif ( $st === 'spam' ) $sw_cnt['spam']++;
                                     }
                                     ?>
                                     <div class="flex flex-wrap gap-2 mb-5">
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-100 text-green-700 border border-green-200 rounded-full text-xs font-semibold">
                                             <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
-                                            승인됨 <?php echo $lp_cnt['approve']; ?>건
+                                            승인됨 <?php echo $sw_cnt['approve']; ?>건
                                         </span>
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 text-amber-700 border border-amber-200 rounded-full text-xs font-semibold">
                                             <span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
-                                            검토 대기 <?php echo $lp_cnt['hold']; ?>건
+                                            검토 대기 <?php echo $sw_cnt['hold']; ?>건
                                         </span>
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-100 text-red-700 border border-red-200 rounded-full text-xs font-semibold">
                                             <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
-                                            스팸 <?php echo $lp_cnt['spam']; ?>건
+                                            스팸 <?php echo $sw_cnt['spam']; ?>건
                                         </span>
                                     </div>
 
-                                    <?php if ( $lp_all_comments ) : ?>
+                                    <?php if ( $sw_all_comments ) : ?>
                                     <div class="space-y-2 mb-8">
-                                        <?php foreach ( $lp_all_comments as $lp_cm ) :
-                                            $lp_st       = $lp_cm->comment_approved;
-                                            $lp_badge    = $lp_status_map[ $lp_st ] ?? $lp_status_map['0'];
-                                            $lp_is_appr  = ( $lp_st === '1' );
-                                            $lp_is_hold  = ( $lp_st === '0' );
-                                            $lp_is_spam  = ( $lp_st === 'spam' );
+                                        <?php foreach ( $sw_all_comments as $sw_cm ) :
+                                            $sw_st       = $sw_cm->comment_approved;
+                                            $sw_badge    = $sw_status_map[ $sw_st ] ?? $sw_status_map['0'];
+                                            $sw_is_appr  = ( $sw_st === '1' );
+                                            $sw_is_hold  = ( $sw_st === '0' );
+                                            $sw_is_spam  = ( $sw_st === 'spam' );
 
                                             // 상태별 카드 배경
-                                            if ( $lp_is_hold ) {
-                                                $lp_card_cls = 'bg-amber-50 border-amber-200';
-                                            } elseif ( $lp_is_spam ) {
-                                                $lp_card_cls = 'bg-red-50 border-red-200';
+                                            if ( $sw_is_hold ) {
+                                                $sw_card_cls = 'bg-amber-50 border-amber-200';
+                                            } elseif ( $sw_is_spam ) {
+                                                $sw_card_cls = 'bg-red-50 border-red-200';
                                             } else {
-                                                $lp_card_cls = 'bg-white border-slate-100';
+                                                $sw_card_cls = 'bg-white border-slate-100';
                                             }
                                         ?>
-                                        <div class="flex gap-3 p-4 border rounded-xl <?php echo $lp_card_cls; ?>">
-                                            <div class="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 <?php echo $lp_is_spam ? 'opacity-50' : ''; ?>">
-                                                <?php echo get_avatar( $lp_cm->comment_author_email, 36 ); ?>
+                                        <div class="flex gap-3 p-4 border rounded-xl <?php echo $sw_card_cls; ?>">
+                                            <div class="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 <?php echo $sw_is_spam ? 'opacity-50' : ''; ?>">
+                                                <?php echo get_avatar( $sw_cm->comment_author_email, 36 ); ?>
                                             </div>
                                             <div class="flex-1 min-w-0">
                                                 <div class="flex flex-wrap items-center gap-2 mb-1">
-                                                    <span class="font-semibold text-sm text-slate-800"><?php echo esc_html( $lp_cm->comment_author ); ?></span>
-                                                    <span class="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded border font-medium <?php echo $lp_badge['cls']; ?>">
-                                                        <?php echo $lp_badge['label']; ?>
+                                                    <span class="font-semibold text-sm text-slate-800"><?php echo esc_html( $sw_cm->comment_author ); ?></span>
+                                                    <span class="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded border font-medium <?php echo $sw_badge['cls']; ?>">
+                                                        <?php echo $sw_badge['label']; ?>
                                                     </span>
                                                     <span class="text-xs text-slate-400 ml-auto flex-shrink-0">
-                                                        <?php echo esc_html( mysql2date( 'Y.m.d H:i', $lp_cm->comment_date ) ); ?>
+                                                        <?php echo esc_html( mysql2date( 'Y.m.d H:i', $sw_cm->comment_date ) ); ?>
                                                     </span>
                                                 </div>
-                                                <p class="text-sm <?php echo $lp_is_spam ? 'text-slate-400 line-through' : 'text-slate-700'; ?> leading-relaxed whitespace-pre-line break-words">
-                                                    <?php echo esc_html( $lp_cm->comment_content ); ?>
+                                                <p class="text-sm <?php echo $sw_is_spam ? 'text-slate-400 line-through' : 'text-slate-700'; ?> leading-relaxed whitespace-pre-line break-words">
+                                                    <?php echo esc_html( $sw_cm->comment_content ); ?>
                                                 </p>
                                                 <!-- 모더레이션 액션 버튼 -->
                                                 <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
-                                                    <?php if ( $lp_is_hold ) : ?>
-                                                        <?php $lp_mod_form(
-                                                            $lp_cm->comment_ID, 'approve', '✓ 승인',
+                                                    <?php if ( $sw_is_hold ) : ?>
+                                                        <?php $sw_mod_form(
+                                                            $sw_cm->comment_ID, 'approve', '승인',
                                                             'text-xs text-white bg-green-600 hover:bg-green-700 px-2.5 py-1 rounded transition font-medium'
                                                         ); ?>
-                                                        <?php $lp_mod_form(
-                                                            $lp_cm->comment_ID, 'spam', '스팸',
+                                                        <?php $sw_mod_form(
+                                                            $sw_cm->comment_ID, 'spam', '스팸',
                                                             'text-xs text-red-600 border border-red-200 bg-white hover:bg-red-50 px-2.5 py-1 rounded transition'
                                                         ); ?>
-                                                    <?php elseif ( $lp_is_appr ) : ?>
-                                                        <?php $lp_mod_form(
-                                                            $lp_cm->comment_ID, 'hold', '보류',
+                                                    <?php elseif ( $sw_is_appr ) : ?>
+                                                        <?php $sw_mod_form(
+                                                            $sw_cm->comment_ID, 'hold', '보류',
                                                             'text-xs text-amber-600 border border-amber-200 bg-white hover:bg-amber-50 px-2.5 py-1 rounded transition'
                                                         ); ?>
-                                                        <?php $lp_mod_form(
-                                                            $lp_cm->comment_ID, 'spam', '스팸',
+                                                        <?php $sw_mod_form(
+                                                            $sw_cm->comment_ID, 'spam', '스팸',
                                                             'text-xs text-red-600 border border-red-200 bg-white hover:bg-red-50 px-2.5 py-1 rounded transition'
                                                         ); ?>
-                                                    <?php elseif ( $lp_is_spam ) : ?>
-                                                        <?php $lp_mod_form(
-                                                            $lp_cm->comment_ID, 'approve', '스팸 해제',
+                                                    <?php elseif ( $sw_is_spam ) : ?>
+                                                        <?php $sw_mod_form(
+                                                            $sw_cm->comment_ID, 'approve', '스팸 해제',
                                                             'text-xs text-green-600 border border-green-200 bg-white hover:bg-green-50 px-2.5 py-1 rounded transition'
                                                         ); ?>
                                                     <?php endif; ?>
@@ -1141,10 +1155,10 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                                     <form method="POST" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
                                                           class="inline"
                                                           onsubmit="return confirm('이 댓글을 삭제하시겠습니까?');">
-                                                        <input type="hidden" name="action"      value="lara_delete_article_comment">
-                                                        <input type="hidden" name="comment_id"  value="<?php echo esc_attr( $lp_cm->comment_ID ); ?>">
-                                                        <input type="hidden" name="redirect_to" value="<?php echo esc_url( get_permalink() . '#lp-comments' ); ?>">
-                                                        <?php wp_nonce_field( 'lara_delete_comment_' . $lp_cm->comment_ID, 'lara_del_nonce' ); ?>
+                                                        <input type="hidden" name="action"      value="sw_delete_article_comment">
+                                                        <input type="hidden" name="comment_id"  value="<?php echo esc_attr( $sw_cm->comment_ID ); ?>">
+                                                        <input type="hidden" name="redirect_to" value="<?php echo esc_url( get_permalink() . '#sw-comments' ); ?>">
+                                                        <?php wp_nonce_field( 'sw_delete_comment_' . $sw_cm->comment_ID, 'sw_del_nonce' ); ?>
                                                         <button type="submit" class="text-xs text-slate-400 hover:text-red-600 transition ml-1">삭제</button>
                                                     </form>
                                                 </div>
@@ -1156,16 +1170,16 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                     <p class="text-sm text-slate-400 text-center py-8 bg-slate-50 rounded-xl mb-8">등록된 댓글이 없습니다.</p>
                                     <?php endif; ?>
 
-                                </div><!-- #lp-panel-all -->
+                                </div><!-- #sw-panel-all -->
                                 <?php endif; ?>
 
                                 <!-- 탭 전환 스크립트 -->
                                 <script>
                                 (function () {
-                                    var tabs   = document.querySelectorAll('#lp-comments .lp-cm-tab');
+                                    var tabs   = document.querySelectorAll('#sw-comments .sw-cm-tab');
                                     var panels = {
-                                        'lp-panel-approved': document.getElementById('lp-panel-approved'),
-                                        'lp-panel-all':      document.getElementById('lp-panel-all')
+                                        'sw-panel-approved': document.getElementById('sw-panel-approved'),
+                                        'sw-panel-all':      document.getElementById('sw-panel-all')
                                     };
 
                                     tabs.forEach(function (tab) {
@@ -1197,10 +1211,10 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
 
                     <script>
                     (function () {
-                        var progressBar = document.getElementById('lp-progress-bar');
-                        var stickyBar   = document.getElementById('lp-sticky-bar');
-                        var article     = document.getElementById('lp-article');
-                        var articleBody = document.getElementById('lp-article-body');
+                        var progressBar = document.getElementById('sw-progress-bar');
+                        var stickyBar   = document.getElementById('sw-sticky-bar');
+                        var article     = document.getElementById('sw-article');
+                        var articleBody = document.getElementById('sw-article-body');
                         var articleHdr  = article ? article.querySelector('header') : null;
                         var gnav        = document.querySelector('nav');
 
@@ -1258,7 +1272,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                 var show      = hdrBottom < getNavBottom();
                                 stickyBar.classList.toggle('is-visible', show);
                                 stickyBar.setAttribute('aria-hidden', show ? 'false' : 'true');
-                                if (gnav) gnav.classList.toggle('lp-gnav-hidden', show);
+                                if (gnav) gnav.classList.toggle('sw-gnav-hidden', show);
                                 /* is-visible 토글 후 위치 재계산 */
                                 positionStickyBar();
                             }
@@ -1270,7 +1284,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                         /* ── 글자 크기 조절 ──────────────────────────────
                            0: 소(0.9375rem) / 1: 기본(1.0625rem) / 2: 대(1.25rem)
                            선택값은 localStorage에 저장 → 다음 방문 시 자동 복원. */
-                        var FS_KEY    = 'lp_font_size';
+                        var FS_KEY    = 'sw_font_size';
                         var FS_LEVELS = [
                             { size: '0.9375rem', lh: '1.75' },  /* 소 */
                             { size: '1.0625rem', lh: '1.85' },  /* 기본 */
@@ -1291,18 +1305,18 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                 articleBody.style.lineHeight = FS_LEVELS[fsIdx].lh;
                             }
                             /* 스티키 바 버튼 활성 상태 */
-                            var ids = ['lp-fz-small', 'lp-fz-mid', 'lp-fz-large',
-                                       'lp-hdr-fz-small', 'lp-hdr-fz-mid', 'lp-hdr-fz-large'];
+                            var ids = ['sw-fz-small', 'sw-fz-mid', 'sw-fz-large',
+                                       'sw-hdr-fz-small', 'sw-hdr-fz-mid', 'sw-hdr-fz-large'];
                             ids.forEach(function (id, i) {
                                 var btn = document.getElementById(id);
                                 if (!btn) return;
                                 var level = i % 3; /* 0=소,1=중,2=대 */
-                                btn.classList.toggle('lp-fz-active', level === fsIdx);
+                                btn.classList.toggle('sw-fz-active', level === fsIdx);
                             });
                             try { localStorage.setItem(FS_KEY, String(fsIdx)); } catch (e) {}
                         }
 
-                        window.lpFontSize = function (dir) {
+                        window.swFontSize = function (dir) {
                             /* dir: -1 한 단계 작게 / 0 기본 리셋 / 1 한 단계 크게 */
                             applyFontSize(dir === 0 ? 1 : fsIdx + dir);
                         };
@@ -1311,7 +1325,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                         applyFontSize(fsIdx);
 
                         /* ── SNS 공유 함수 ── */
-                        window.lpShare = function (platform) {
+                        window.swShare = function (platform) {
                             var url   = encodeURIComponent(location.href);
                             var title = encodeURIComponent(document.title);
                             var targets = {
@@ -1319,16 +1333,12 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                                 twitter:  'https://twitter.com/intent/tweet?url=' + url + '&text=' + title
                             };
                             if (platform === 'kakao') {
-                                /* Kakao SDK 미설치 환경 폴백: URL 복사 */
-                                if (window.Kakao && window.Kakao.isInitialized && window.Kakao.isInitialized()) {
-                                    window.Kakao.Link.sendDefault({ objectType: 'feed',
-                                        content: { title: document.title, webUrl: location.href,
-                                            mobileWebUrl: location.href,
-                                            imageUrl: '', description: '' },
-                                        buttons: [{ title: '기사 보기', link: { webUrl: location.href } }] });
+                                /* 카카오 SDK 헬퍼 (assets/js/kakao-share.js) — 키 미설정 시 URL 복사로 폴백 */
+                                if (window.swKakaoShare) {
+                                    window.swKakaoShare();
                                 } else {
                                     navigator.clipboard.writeText(location.href).then(function () {
-                                        alert('카카오톡 SDK 미설치 환경입니다.\nURL이 클립보드에 복사되었습니다.');
+                                        alert('URL이 클립보드에 복사되었습니다.');
                                     });
                                 }
                                 return;
@@ -1339,7 +1349,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                         };
 
                         /* ── URL 복사 함수 ── */
-                        window.lpCopyUrl = function (btn) {
+                        window.swCopyUrl = function (btn) {
                             navigator.clipboard.writeText(location.href).then(function () {
                                 var orig = btn ? btn.title : '';
                                 if (btn) btn.title = '복사 완료!';
@@ -1362,35 +1372,35 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                 <?php elseif (is_author()) : ?>
                     <!-- 기자 페이지 (Author Archive) -->
                     <?php
-                    $lp_reporter        = get_queried_object(); // WP_User
-                    $lp_reporter_bio    = get_user_meta($lp_reporter->ID, 'lara_reporter_bio', true);
-                    $lp_reporter_count  = count_user_posts($lp_reporter->ID, 'post', true);
+                    $sw_reporter        = get_queried_object(); // WP_User
+                    $sw_reporter_bio    = get_user_meta($sw_reporter->ID, 'sw_reporter_bio', true);
+                    $sw_reporter_count  = count_user_posts($sw_reporter->ID, 'post', true);
                     ?>
 
                     <!-- 기자 프로필 히어로 카드 -->
                     <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-8 mb-8 border-b border-slate-200">
                         <div class="w-24 h-24 rounded-full overflow-hidden flex-shrink-0 shadow-md ring-4 ring-white border border-slate-200">
-                            <?php echo get_avatar($lp_reporter->ID, 96, '', esc_attr($lp_reporter->display_name), ['class' => 'w-full h-full object-cover']); ?>
+                            <?php echo get_avatar($sw_reporter->ID, 96, '', esc_attr($sw_reporter->display_name), ['class' => 'w-full h-full object-cover']); ?>
                         </div>
                         <div class="flex-grow text-center sm:text-left">
                             <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-1">
                                 <h1 class="text-2xl font-black text-slate-900 tracking-tight">
-                                    <?php echo esc_html($lp_reporter->display_name); ?> 기자
+                                    <?php echo esc_html($sw_reporter->display_name); ?> 기자
                                 </h1>
                                 <span class="inline-flex items-center gap-1 text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2.5 py-0.5 font-medium self-center sm:self-auto">
                                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-                                    기사 <?php echo number_format($lp_reporter_count); ?>건
+                                    기사 <?php echo number_format($sw_reporter_count); ?>건
                                 </span>
                             </div>
                             <p class="text-slate-500 text-sm leading-relaxed mb-4 max-w-lg">
-                                <?php echo esc_html($lp_reporter_bio ?: '항상 정확하고 빠른 소식을 전해드리겠습니다.'); ?>
+                                <?php echo esc_html($sw_reporter_bio ?: '항상 정확하고 빠른 소식을 전해드리겠습니다.'); ?>
                             </p>
                             <div class="flex flex-wrap justify-center sm:justify-start gap-2">
-                                <?php if ($lp_reporter->user_email) : ?>
-                                <a href="mailto:<?php echo esc_attr($lp_reporter->user_email); ?>"
+                                <?php if ($sw_reporter->user_email) : ?>
+                                <a href="mailto:<?php echo esc_attr($sw_reporter->user_email); ?>"
                                    class="inline-flex items-center gap-1.5 text-slate-500 hover:text-blue-600 transition bg-white border border-slate-200 hover:border-blue-300 px-3 py-1.5 rounded-lg text-xs font-medium">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                    <?php echo esc_html($lp_reporter->user_email); ?>
+                                    <?php echo esc_html($sw_reporter->user_email); ?>
                                 </a>
                                 <?php endif; ?>
                             </div>
@@ -1411,12 +1421,16 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                             <a href="<?php the_permalink(); ?>" class="flex-shrink-0">
                                 <?php the_post_thumbnail('thumbnail', ['class' => 'w-24 h-20 object-cover rounded-lg shadow-sm group-hover:shadow-md transition']); ?>
                             </a>
+                            <?php else : ?>
+                            <a href="<?php the_permalink(); ?>" class="flex-shrink-0 w-24 h-20 rounded-lg shadow-sm group-hover:shadow-md transition overflow-hidden block bg-slate-100">
+                                <?php echo sw_nothumb( '', false ); ?>
+                            </a>
                             <?php endif; ?>
                             <div class="flex-1 min-w-0">
                                 <?php
-                                $lp_cats = get_the_category();
-                                if ($lp_cats) {
-                                    echo '<span class="text-xs text-blue-600 font-semibold mb-1 block">' . esc_html($lp_cats[0]->name) . '</span>';
+                                $sw_cats = get_the_category();
+                                if ($sw_cats) {
+                                    echo '<span class="text-xs text-blue-600 font-semibold mb-1 block">' . esc_html($sw_cats[0]->name) . '</span>';
                                 }
                                 ?>
                                 <h3 class="font-bold text-slate-800 group-hover:text-blue-700 transition leading-snug line-clamp-2 text-sm mb-2">
@@ -1430,20 +1444,20 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
 
                     <!-- 페이지네이션 -->
                     <?php
-                    $lp_pagination = paginate_links([
+                    $sw_pagination = paginate_links([
                         'total'     => $wp_query->max_num_pages,
                         'current'   => max(1, get_query_var('paged')),
                         'prev_text' => '&laquo; 이전',
                         'next_text' => '다음 &raquo;',
                         'type'      => 'array',
                     ]);
-                    if ($lp_pagination) :
+                    if ($sw_pagination) :
                     ?>
                     <nav class="flex justify-center gap-1 mt-8" aria-label="페이지네이션">
-                        <?php foreach ($lp_pagination as $lp_page_link) : ?>
+                        <?php foreach ($sw_pagination as $sw_page_link) : ?>
                             <span class="[&>a]:inline-flex [&>a]:items-center [&>a]:px-3 [&>a]:py-1.5 [&>a]:text-sm [&>a]:rounded-lg [&>a]:border [&>a]:border-slate-200 [&>a]:text-slate-600 [&>a]:hover:bg-blue-50 [&>a]:hover:border-blue-300 [&>a]:transition
                                         [&>.current]:inline-flex [&>.current]:items-center [&>.current]:px-3 [&>.current]:py-1.5 [&>.current]:text-sm [&>.current]:rounded-lg [&>.current]:bg-blue-600 [&>.current]:text-white [&>.current]:font-bold [&>.current]:border [&>.current]:border-blue-600">
-                                <?php echo $lp_page_link; ?>
+                                <?php echo $sw_page_link; ?>
                             </span>
                         <?php endforeach; ?>
                     </nav>
@@ -1470,12 +1484,12 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
             </div>
 
             <!-- 우측 사이드바 -->
-            <aside class="lg:col-span-1 space-y-6 <?php echo $lp_sidebar_class; ?>">
+            <aside class="lg:col-span-1 space-y-6 <?php echo $sw_sidebar_class; ?>">
                 <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                     <h3 class="font-bold text-slate-800 border-b border-slate-900 pb-2 mb-4 flex items-center gap-2">기사 검색</h3>
                     <form method="get" action="<?php echo esc_url(home_url('/')); ?>" class="flex">
                         <input type="text" name="s" placeholder="검색어 입력..." class="w-full border border-slate-300 rounded-l px-3 py-2 text-sm outline-none focus:border-blue-500">
-                        <button type="submit" class="bg-slate-900 text-white px-4 rounded-r text-sm font-medium hover:bg-slate-800">검색</button>
+                        <button type="submit" class="bg-slate-900 text-white px-3 rounded-r hover:bg-slate-800 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg></button>
                     </form>
                 </div>
 
@@ -1483,23 +1497,23 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                 <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                     <h3 class="font-bold text-slate-800 border-b border-slate-900 pb-2 mb-4">카테고리</h3>
                     <?php
-                    $lp_show_bullet  = get_theme_mod( 'lp_cat_show_bullet', '1' );
-                    $lp_sidebar_cats = get_categories( [
+                    $sw_show_bullet  = get_theme_mod( 'sw_cat_show_bullet', '1' );
+                    $sw_sidebar_cats = get_categories( [
                         'hide_empty' => false,
                         'exclude'    => get_option( 'default_category' ),
                         'orderby'    => 'name',
                         'order'      => 'ASC',
                     ] );
-                    if ( ! empty( $lp_sidebar_cats ) ) : ?>
-                    <ul class="lp-cat-list">
-                        <?php foreach ( $lp_sidebar_cats as $lp_sc ) : ?>
-                        <li class="lp-cat-item">
-                            <?php if ( $lp_show_bullet === '1' ) : ?>
-                            <span class="lp-cat-bullet dashicons dashicons-arrow-right-alt2"></span>
+                    if ( ! empty( $sw_sidebar_cats ) ) : ?>
+                    <ul class="sw-cat-list">
+                        <?php foreach ( $sw_sidebar_cats as $sw_sc ) : ?>
+                        <li class="sw-cat-item">
+                            <?php if ( $sw_show_bullet === '1' ) : ?>
+                            <span class="sw-cat-bullet dashicons dashicons-arrow-right-alt2"></span>
                             <?php endif; ?>
-                            <a href="<?php echo esc_url( get_category_link( $lp_sc->term_id ) ); ?>" class="lp-cat-link">
-                                <span class="lp-cat-name"><?php echo esc_html( $lp_sc->name ); ?></span>
-                                <span class="lp-cat-count"><?php echo (int) $lp_sc->count; ?></span>
+                            <a href="<?php echo esc_url( get_category_link( $sw_sc->term_id ) ); ?>" class="sw-cat-link">
+                                <span class="sw-cat-name"><?php echo esc_html( $sw_sc->name ); ?></span>
+                                <span class="sw-cat-count"><?php echo (int) $sw_sc->count; ?></span>
                             </a>
                         </li>
                         <?php endforeach; ?>
@@ -1517,19 +1531,19 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                     <?php
                     /* ── 많이 본 뉴스 : 해커뉴스 랭킹 공식 ────────────────────
                      *  score = (p - 1) / (t + 2)^g
-                     *    p : 조회수(lara_post_views), 최솟값 1
+                     *    p : 조회수(sw_post_views), 최솟값 1
                      *    t : 발행 후 경과 시간(시간 단위)
                      *    g : gravity 상수 — 높을수록 오래된 기사가 빠르게 하락
                      *  결과는 10분 Transient 캐시에 저장해 DB 부하를 최소화.
                      * ──────────────────────────────────────────────────────── */
-                    $lp_hot_cache_key = 'lp_hot_news_v2';
-                    $lp_hot_list      = get_transient( $lp_hot_cache_key );
+                    $sw_hot_cache_key = 'sw_hot_news_v2';
+                    $sw_hot_list      = get_transient( $sw_hot_cache_key );
 
-                    if ( $lp_hot_list === false ) {
-                        $lp_gravity  = 1.8;
-                        $lp_now      = time();
-                        $lp_pool_q   = new WP_Query( [
-                            'post_type'              => 'post', /* 라라프레스 게시판(lara_post) 제외, WP 기사만 */
+                    if ( $sw_hot_list === false ) {
+                        $sw_gravity  = 1.8;
+                        $sw_now      = time();
+                        $sw_pool_q   = new WP_Query( [
+                            'post_type'              => 'post', /* 스토리웨이브 게시판(sw_post) 제외, WP 기사만 */
                             'post_status'            => 'publish',
                             'posts_per_page'         => 200,
                             'date_query'             => [ [ 'after' => '90 days ago' ] ],
@@ -1538,40 +1552,40 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                             'update_post_term_cache' => false,  // 태그/카테고리 캐시 불필요
                         ] );
 
-                        $lp_scored = [];
-                        foreach ( $lp_pool_q->posts as $lp_p ) {
-                            $lp_views    = max( 1, (int) get_post_meta( $lp_p->ID, 'lara_post_views', true ) );
-                            $lp_hours    = max( 0, ( $lp_now - strtotime( $lp_p->post_date_gmt ) ) / 3600 );
-                            $lp_scored[ $lp_p->ID ] = ( $lp_views - 1 ) / pow( $lp_hours + 2, $lp_gravity );
+                        $sw_scored = [];
+                        foreach ( $sw_pool_q->posts as $sw_p ) {
+                            $sw_views    = max( 1, (int) get_post_meta( $sw_p->ID, 'sw_post_views', true ) );
+                            $sw_hours    = max( 0, ( $sw_now - strtotime( $sw_p->post_date_gmt ) ) / 3600 );
+                            $sw_scored[ $sw_p->ID ] = ( $sw_views - 1 ) / pow( $sw_hours + 2, $sw_gravity );
                         }
                         wp_reset_postdata();
 
-                        arsort( $lp_scored );
-                        $lp_hot_list = [];
-                        foreach ( array_slice( array_keys( $lp_scored ), 0, 5, true ) as $lp_id ) {
-                            $lp_hot_list[] = [
-                                'title' => get_the_title( $lp_id ),
-                                'url'   => get_permalink( $lp_id ),
-                                'views' => number_format( (int) get_post_meta( $lp_id, 'lara_post_views', true ) ),
-                                'score' => round( $lp_scored[ $lp_id ], 3 ),
+                        arsort( $sw_scored );
+                        $sw_hot_list = [];
+                        foreach ( array_slice( array_keys( $sw_scored ), 0, 5, true ) as $sw_id ) {
+                            $sw_hot_list[] = [
+                                'title' => get_the_title( $sw_id ),
+                                'url'   => get_permalink( $sw_id ),
+                                'views' => number_format( (int) get_post_meta( $sw_id, 'sw_post_views', true ) ),
+                                'score' => round( $sw_scored[ $sw_id ], 3 ),
                             ];
                         }
-                        set_transient( $lp_hot_cache_key, $lp_hot_list, 10 * MINUTE_IN_SECONDS );
+                        set_transient( $sw_hot_cache_key, $sw_hot_list, 10 * MINUTE_IN_SECONDS );
                     }
                     ?>
-                    <?php if ( $lp_hot_list ) : ?>
+                    <?php if ( $sw_hot_list ) : ?>
                     <ol class="space-y-3 text-sm text-slate-600">
-                        <?php foreach ( $lp_hot_list as $lp_rank => $lp_item ) : ?>
+                        <?php foreach ( $sw_hot_list as $sw_rank => $sw_item ) : ?>
                         <li class="flex items-start gap-2.5">
-                            <span class="font-black text-base leading-none mt-0.5 w-4 flex-shrink-0 <?php echo $lp_rank === 0 ? 'text-blue-600' : ( $lp_rank === 1 ? 'text-slate-500' : 'text-slate-400' ); ?>">
-                                <?php echo $lp_rank + 1; ?>
+                            <span class="font-black text-base leading-none mt-0.5 w-4 flex-shrink-0 <?php echo $sw_rank === 0 ? 'text-blue-600' : ( $sw_rank === 1 ? 'text-slate-500' : 'text-slate-400' ); ?>">
+                                <?php echo $sw_rank + 1; ?>
                             </span>
                             <div class="min-w-0">
-                                <a href="<?php echo esc_url( $lp_item['url'] ); ?>"
+                                <a href="<?php echo esc_url( $sw_item['url'] ); ?>"
                                    class="font-medium text-slate-700 hover:text-blue-600 hover:underline line-clamp-2 leading-snug transition block">
-                                    <?php echo esc_html( $lp_item['title'] ); ?>
+                                    <?php echo esc_html( $sw_item['title'] ); ?>
                                 </a>
-                                <span class="text-[11px] text-slate-400 mt-0.5 block">조회 <?php echo esc_html( $lp_item['views'] ); ?>회</span>
+                                <span class="text-[11px] text-slate-400 mt-0.5 block">조회 <?php echo esc_html( $sw_item['views'] ); ?>회</span>
                             </div>
                         </li>
                         <?php endforeach; ?>
@@ -1581,10 +1595,10 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                     <?php endif; ?>
                 </div>
 
-                <?php $lp_banner_side = get_theme_mod( 'lp_banner_side', '' ); ?>
-                <?php if ( ! empty( $lp_banner_side ) ) : ?>
+                <?php $sw_banner_side = get_theme_mod( 'sw_banner_side', '' ); ?>
+                <?php if ( ! empty( $sw_banner_side ) ) : ?>
                 <div class="w-full overflow-hidden flex items-center justify-center">
-                    <?php echo $lp_banner_side; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+                    <?php echo $sw_banner_side; // phpcs:ignore WordPress.Security.EscapeOutput ?>
                 </div>
                 <?php else : ?>
                 <div class="w-full h-[250px] bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-sm rounded">

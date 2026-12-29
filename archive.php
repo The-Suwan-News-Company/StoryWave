@@ -1,17 +1,17 @@
 <?php
 /**
- * LaraPress Archive Template
+ * StoryWave Archive Template
  * 카테고리·태그·작성자 아카이브 페이지 렌더링.
- * 글 목록 스타일: lp_archive_style (list | grid2 | grid3 | webzine)
+ * 글 목록 스타일: sw_archive_style (list | grid2 | grid3 | webzine)
  * 헤더/푸터는 header.php / footer.php 에서 공통 관리합니다.
  */
 
 // ── 레이아웃 스킨 ───────────────────────────────────────────
-extract( lp_skin_vars() );
+extract( sw_skin_vars() );
 
 // ── 아카이브 글 목록 스타일 ────────────────────────────────
 $allowed_arc = [ 'list', 'grid2', 'grid3', 'webzine' ];
-$saved_arc   = get_theme_mod( 'lp_archive_style', 'list' );
+$saved_arc   = get_theme_mod( 'sw_archive_style', 'list' );
 $arc_style   = in_array( $saved_arc, $allowed_arc, true ) ? $saved_arc : 'list';
 
 // ── 아카이브 제목·설명 ─────────────────────────────────────
@@ -36,7 +36,7 @@ if ( is_category() ) {
     $queried_obj    = get_queried_object();
     $arc_title      = $queried_obj ? $queried_obj->display_name : $arc_title;
     $arc_desc       = $queried_obj
-        ? (string) get_user_meta( $queried_obj->ID, 'lara_reporter_bio', true )
+        ? (string) get_user_meta( $queried_obj->ID, 'sw_reporter_bio', true )
         : '';
     $arc_type_label = '기자';
 } elseif ( is_date() ) {
@@ -47,57 +47,57 @@ if ( is_category() ) {
 add_action( 'wp_head', function () {
     echo '<style>
         /* 리스트형 */
-        .lp-arc-list-item { display: flex; gap: 1.25rem; padding: 1.25rem 0; }
-        .lp-arc-list-thumb { flex-shrink: 0; width: 9rem; height: 6rem; overflow: hidden; border-radius: 0.5rem; background: #e2e8f0; }
-        .lp-arc-list-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
-        .lp-arc-list-item:hover .lp-arc-list-thumb img { transform: scale(1.05); }
-        .lp-arc-list-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
-        .lp-arc-list-title { font-weight: 700; font-size: 1rem; line-height: 1.4; color: #1e293b; transition: color 0.2s; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .lp-arc-list-item:hover .lp-arc-list-title { color: #1a73e8; }
-        .nyt-skin .lp-arc-list-item:hover .lp-arc-list-title { color: #326891; }
+        .sw-arc-list-item { display: flex; gap: 1.25rem; padding: 1.25rem 0; }
+        .sw-arc-list-thumb { flex-shrink: 0; width: 9rem; height: 6rem; overflow: hidden; border-radius: 0.5rem; background: #e2e8f0; }
+        .sw-arc-list-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+        .sw-arc-list-item:hover .sw-arc-list-thumb img { transform: scale(1.05); }
+        .sw-arc-list-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+        .sw-arc-list-title { font-weight: 700; font-size: 1rem; line-height: 1.4; color: #1e293b; transition: color 0.2s; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .sw-arc-list-item:hover .sw-arc-list-title { color: #1a73e8; }
+        .nyt-skin .sw-arc-list-item:hover .sw-arc-list-title { color: #326891; }
         /* 그리드형 (2열·3열 공통) */
-        .lp-arc-grid-thumb { width: 100%; overflow: hidden; border-radius: 0.75rem; background: #e2e8f0; aspect-ratio: 16/9; }
-        .lp-arc-grid-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
-        .lp-arc-grid article:hover .lp-arc-grid-thumb img { transform: scale(1.05); }
-        .lp-arc-grid-title { font-weight: 700; color: #1e293b; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s; }
-        .lp-arc-grid article:hover .lp-arc-grid-title { color: #1a73e8; }
-        .nyt-skin .lp-arc-grid article:hover .lp-arc-grid-title { color: #326891; }
+        .sw-arc-grid-thumb { width: 100%; overflow: hidden; border-radius: 0.75rem; background: #e2e8f0; aspect-ratio: 16/9; }
+        .sw-arc-grid-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+        .sw-arc-grid article:hover .sw-arc-grid-thumb img { transform: scale(1.05); }
+        .sw-arc-grid-title { font-weight: 700; color: #1e293b; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s; }
+        .sw-arc-grid article:hover .sw-arc-grid-title { color: #1a73e8; }
+        .nyt-skin .sw-arc-grid article:hover .sw-arc-grid-title { color: #326891; }
         /* 웹진형 */
-        .lp-arc-webzine-thumb { width: 100%; overflow: hidden; border-radius: 1rem; background: #e2e8f0; aspect-ratio: 21/9; }
-        .lp-arc-webzine-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
-        .lp-arc-webzine article:hover .lp-arc-webzine-thumb img { transform: scale(1.03); }
-        .lp-arc-webzine-title { font-size: 1.5rem; font-weight: 800; color: #0f172a; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s; }
-        .lp-arc-webzine article:hover .lp-arc-webzine-title { color: #1a73e8; }
-        .nyt-skin .lp-arc-webzine-title { font-family: Georgia,"Times New Roman",serif; }
-        .nyt-skin .lp-arc-webzine article:hover .lp-arc-webzine-title { color: #326891; }
+        .sw-arc-webzine-thumb { width: 100%; overflow: hidden; border-radius: 1rem; background: #e2e8f0; aspect-ratio: 21/9; }
+        .sw-arc-webzine-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+        .sw-arc-webzine article:hover .sw-arc-webzine-thumb img { transform: scale(1.03); }
+        .sw-arc-webzine-title { font-size: 1.5rem; font-weight: 800; color: #0f172a; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s; }
+        .sw-arc-webzine article:hover .sw-arc-webzine-title { color: #1a73e8; }
+        .nyt-skin .sw-arc-webzine-title { font-family: Georgia,"Times New Roman",serif; }
+        .nyt-skin .sw-arc-webzine article:hover .sw-arc-webzine-title { color: #326891; }
         @media (max-width: 480px) {
-            .lp-arc-list-thumb { width: 6rem; height: 4.5rem; }
+            .sw-arc-list-thumb { width: 6rem; height: 4.5rem; }
         }
     </style>' . "\n";
 }, 20 );
 
 // ── 메인 콘텐츠 CSS 클래스 ─────────────────────────────────
 if ( $current_theme_style === 'newyorktimes-style' ) {
-    $lp_main_class    = 'py-6 bg-white';
-    $lp_content_class = 'nyt-content-area';
-    $lp_sidebar_class = 'nyt-sidebar lg:border-l lg:border-gray-200 lg:pl-6';
+    $sw_main_class    = 'py-6 bg-white';
+    $sw_content_class = 'nyt-content-area';
+    $sw_sidebar_class = 'nyt-sidebar lg:border-l lg:border-gray-200 lg:pl-6';
 } elseif ( $current_theme_style === 'basic' ) {
-    $lp_main_class    = 'py-8';
-    $lp_content_class = 'basic-content-area';
-    $lp_sidebar_class = 'basic-sidebar-area';
+    $sw_main_class    = 'py-8';
+    $sw_content_class = 'basic-content-area';
+    $sw_sidebar_class = 'basic-sidebar-area';
 } else {
-    $lp_main_class    = 'py-10 bg-slate-50';
-    $lp_content_class = 'bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm';
-    $lp_sidebar_class = '';
+    $sw_main_class    = 'py-10 bg-slate-50';
+    $sw_content_class = 'bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm';
+    $sw_sidebar_class = '';
 }
 
 get_header();
 ?>
-    <main class="flex-grow <?php echo $lp_main_class; ?>">
+    <main class="flex-grow <?php echo $sw_main_class; ?>">
         <div class="<?php echo $container_class; ?> grid grid-cols-1 lg:grid-cols-4 gap-8">
 
             <!-- 아카이브 본문 -->
-            <div class="lg:col-span-3 min-h-[500px] <?php echo $lp_content_class; ?>">
+            <div class="lg:col-span-3 min-h-[500px] <?php echo $sw_content_class; ?>">
 
                 <!-- 아카이브 헤더 -->
                 <div class="mb-8 pb-5 border-b-2 <?php echo $current_theme_style === 'newyorktimes-style' ? 'border-black' : 'border-slate-900'; ?>">
@@ -142,24 +142,24 @@ get_header();
                     <?php if ( $arc_style === 'list' ) : ?>
                     <div class="divide-y divide-slate-100">
                         <?php while ( have_posts() ) : the_post(); ?>
-                        <article class="lp-arc-list-item group">
+                        <article class="sw-arc-list-item group">
                             <!-- 썸네일 -->
-                            <a href="<?php the_permalink(); ?>" class="lp-arc-list-thumb block flex-shrink-0">
+                            <a href="<?php the_permalink(); ?>" class="sw-arc-list-thumb block flex-shrink-0">
                                 <?php if ( has_post_thumbnail() ) : ?>
                                     <?php the_post_thumbnail( 'medium', [ 'class' => 'w-full h-full' ] ); ?>
                                 <?php else : ?>
-                                    <div class="w-full h-full flex items-center justify-center text-slate-400 text-xs">No Image</div>
+                                    <?php echo sw_nothumb(); ?>
                                 <?php endif; ?>
                             </a>
                             <!-- 텍스트 -->
-                            <div class="lp-arc-list-body">
-                                <?php $lp_ac_cat = get_the_category(); if ( $lp_ac_cat ) : ?>
-                                <a href="<?php echo esc_url( get_category_link( $lp_ac_cat[0]->term_id ) ); ?>"
+                            <div class="sw-arc-list-body">
+                                <?php $sw_ac_cat = get_the_category(); if ( $sw_ac_cat ) : ?>
+                                <a href="<?php echo esc_url( get_category_link( $sw_ac_cat[0]->term_id ) ); ?>"
                                    class="text-[11px] font-bold text-blue-600 uppercase tracking-wide mb-1 hover:underline inline-block">
-                                    <?php echo esc_html( $lp_ac_cat[0]->name ); ?>
+                                    <?php echo esc_html( $sw_ac_cat[0]->name ); ?>
                                 </a>
                                 <?php endif; ?>
-                                <h2 class="lp-arc-list-title mb-1.5">
+                                <h2 class="sw-arc-list-title mb-1.5">
                                     <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
                                 </h2>
                                 <p class="text-sm text-slate-500 leading-relaxed mb-2 line-clamp-2">
@@ -169,9 +169,9 @@ get_header();
                                     <span><?php echo get_the_date( 'Y.m.d' ); ?></span>
                                     <span>·</span>
                                     <span><?php the_author(); ?></span>
-                                    <?php $lp_ac_views = (int) get_post_meta( get_the_ID(), 'lara_post_views', true ); if ( $lp_ac_views ) : ?>
+                                    <?php $sw_ac_views = (int) get_post_meta( get_the_ID(), 'sw_post_views', true ); if ( $sw_ac_views ) : ?>
                                     <span>·</span>
-                                    <span>조회 <?php echo number_format( $lp_ac_views ); ?></span>
+                                    <span>조회 <?php echo number_format( $sw_ac_views ); ?></span>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -187,24 +187,24 @@ get_header();
                             ? 'grid-cols-1 sm:grid-cols-2'
                             : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3';
                     ?>
-                    <div class="lp-arc-grid grid <?php echo $grid_cols; ?> gap-6">
+                    <div class="sw-arc-grid grid <?php echo $grid_cols; ?> gap-6">
                         <?php while ( have_posts() ) : the_post(); ?>
                         <article class="group flex flex-col">
                             <!-- 썸네일 -->
-                            <a href="<?php the_permalink(); ?>" class="lp-arc-grid-thumb block mb-3">
+                            <a href="<?php the_permalink(); ?>" class="sw-arc-grid-thumb block mb-3">
                                 <?php if ( has_post_thumbnail() ) : ?>
                                     <?php the_post_thumbnail( 'medium_large', [ 'class' => 'w-full h-full' ] ); ?>
                                 <?php else : ?>
-                                    <div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">No Image</div>
+                                    <?php echo sw_nothumb(); ?>
                                 <?php endif; ?>
                             </a>
-                            <?php $lp_ac_cat = get_the_category(); if ( $lp_ac_cat ) : ?>
-                            <a href="<?php echo esc_url( get_category_link( $lp_ac_cat[0]->term_id ) ); ?>"
+                            <?php $sw_ac_cat = get_the_category(); if ( $sw_ac_cat ) : ?>
+                            <a href="<?php echo esc_url( get_category_link( $sw_ac_cat[0]->term_id ) ); ?>"
                                class="text-[11px] font-bold text-blue-600 uppercase tracking-wide mb-1 hover:underline inline-block">
-                                <?php echo esc_html( $lp_ac_cat[0]->name ); ?>
+                                <?php echo esc_html( $sw_ac_cat[0]->name ); ?>
                             </a>
                             <?php endif; ?>
-                            <h2 class="lp-arc-grid-title <?php echo $arc_style === 'grid3' ? 'text-sm' : 'text-base'; ?> mb-2">
+                            <h2 class="sw-arc-grid-title <?php echo $arc_style === 'grid3' ? 'text-sm' : 'text-base'; ?> mb-2">
                                 <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
                             </h2>
                             <p class="text-sm text-slate-500 leading-relaxed line-clamp-2 mb-auto">
@@ -223,24 +223,24 @@ get_header();
                          ║  웹진형 — 큰 썸네일 + 강조 텍스트
                          ╚══════════════════════════════════════════ -->
                     <?php elseif ( $arc_style === 'webzine' ) : ?>
-                    <div class="lp-arc-webzine space-y-12">
+                    <div class="sw-arc-webzine space-y-12">
                         <?php while ( have_posts() ) : the_post(); ?>
                         <article class="group">
                             <!-- 대형 썸네일 (카테고리 배지 오버레이) -->
-                            <a href="<?php the_permalink(); ?>" class="lp-arc-webzine-thumb block relative mb-5">
+                            <a href="<?php the_permalink(); ?>" class="sw-arc-webzine-thumb block relative mb-5">
                                 <?php if ( has_post_thumbnail() ) : ?>
                                     <?php the_post_thumbnail( 'large', [ 'class' => 'w-full h-full' ] ); ?>
                                 <?php else : ?>
-                                    <div class="w-full h-full flex items-center justify-center text-slate-400">No Image</div>
+                                    <?php echo sw_nothumb(); ?>
                                 <?php endif; ?>
-                                <?php $lp_ac_cat = get_the_category(); if ( $lp_ac_cat ) : ?>
+                                <?php $sw_ac_cat = get_the_category(); if ( $sw_ac_cat ) : ?>
                                 <span class="absolute top-4 left-4 bg-blue-600 text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wide">
-                                    <?php echo esc_html( $lp_ac_cat[0]->name ); ?>
+                                    <?php echo esc_html( $sw_ac_cat[0]->name ); ?>
                                 </span>
                                 <?php endif; ?>
                             </a>
                             <!-- 제목 -->
-                            <h2 class="lp-arc-webzine-title mb-3">
+                            <h2 class="sw-arc-webzine-title mb-3">
                                 <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
                             </h2>
                             <!-- 발췌 -->
@@ -252,9 +252,9 @@ get_header();
                                 <span><?php echo get_the_date( 'Y년 m월 d일' ); ?></span>
                                 <span>·</span>
                                 <span class="font-medium text-slate-600"><?php the_author(); ?></span>
-                                <?php $lp_ac_views = (int) get_post_meta( get_the_ID(), 'lara_post_views', true ); if ( $lp_ac_views ) : ?>
+                                <?php $sw_ac_views = (int) get_post_meta( get_the_ID(), 'sw_post_views', true ); if ( $sw_ac_views ) : ?>
                                 <span>·</span>
-                                <span>조회 <?php echo number_format( $lp_ac_views ); ?></span>
+                                <span>조회 <?php echo number_format( $sw_ac_views ); ?></span>
                                 <?php endif; ?>
                             </div>
                         </article>
@@ -264,19 +264,19 @@ get_header();
                     <?php endif; // end arc_style switch ?>
 
                     <!-- ── 페이지네이션 ─────────────────────────── -->
-                    <div class="lp-pagination">
+                    <div class="sw-pagination">
                         <?php
                         echo paginate_links( [
                             'prev_text' => '‹ 이전',
                             'next_text' => '다음 ›',
-                            'type'      => 'plain',   // <a>/<span> 나열 — .lp-pagination flex에 최적
+                            'type'      => 'plain',   // <a>/<span> 나열 — .sw-pagination flex에 최적
                         ] );
                         ?>
                     </div>
 
                 <?php else : ?>
                     <div class="text-center py-20 text-slate-400">
-                        <p class="text-5xl mb-4">📭</p>
+                        <p class="text-5xl mb-4"><?php echo sw_svg( 'inbox' ); ?></p>
                         <p class="font-bold text-slate-600 text-lg mb-1">등록된 기사가 없습니다.</p>
                         <p class="text-sm">아직 이 <?php echo esc_html( $arc_type_label ?: '아카이브' ); ?>에 기사가 없습니다.</p>
                         <a href="<?php echo esc_url( home_url( '/' ) ); ?>"
@@ -287,7 +287,7 @@ get_header();
             </div><!-- /본문 -->
 
             <!-- 우측 사이드바 -->
-            <aside class="lg:col-span-1 space-y-6 <?php echo $lp_sidebar_class; ?>">
+            <aside class="lg:col-span-1 space-y-6 <?php echo $sw_sidebar_class; ?>">
 
                 <!-- 검색 -->
                 <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
@@ -296,7 +296,7 @@ get_header();
                         <input type="text" name="s" placeholder="검색어 입력..."
                                class="w-full border border-slate-300 rounded-l px-3 py-2 text-sm outline-none focus:border-blue-500">
                         <button type="submit"
-                                class="bg-slate-900 text-white px-4 rounded-r text-sm font-medium hover:bg-slate-800">검색</button>
+                                class="bg-slate-900 text-white px-3 rounded-r hover:bg-slate-800 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg></button>
                     </form>
                 </div>
 
@@ -304,26 +304,26 @@ get_header();
                 <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                     <h3 class="font-bold text-slate-800 border-b border-slate-900 pb-2 mb-4">카테고리</h3>
                     <?php
-                    $lp_show_bullet  = get_theme_mod( 'lp_cat_show_bullet', '1' );
-                    $lp_sidebar_cats = get_categories( [
+                    $sw_show_bullet  = get_theme_mod( 'sw_cat_show_bullet', '1' );
+                    $sw_sidebar_cats = get_categories( [
                         'hide_empty' => false,
                         'exclude'    => get_option( 'default_category' ),
                         'orderby'    => 'name',
                         'order'      => 'ASC',
                     ] );
-                    if ( ! empty( $lp_sidebar_cats ) ) : ?>
-                    <ul class="lp-cat-list">
-                        <?php foreach ( $lp_sidebar_cats as $lp_sc ) :
-                            $is_current = is_category( $lp_sc->term_id );
+                    if ( ! empty( $sw_sidebar_cats ) ) : ?>
+                    <ul class="sw-cat-list">
+                        <?php foreach ( $sw_sidebar_cats as $sw_sc ) :
+                            $is_current = is_category( $sw_sc->term_id );
                         ?>
-                        <li class="lp-cat-item">
-                            <?php if ( $lp_show_bullet === '1' ) : ?>
-                            <span class="lp-cat-bullet dashicons dashicons-arrow-right-alt2"></span>
+                        <li class="sw-cat-item">
+                            <?php if ( $sw_show_bullet === '1' ) : ?>
+                            <span class="sw-cat-bullet dashicons dashicons-arrow-right-alt2"></span>
                             <?php endif; ?>
-                            <a href="<?php echo esc_url( get_category_link( $lp_sc->term_id ) ); ?>"
-                               class="lp-cat-link <?php echo $is_current ? 'font-bold text-blue-600' : ''; ?>">
-                                <span class="lp-cat-name"><?php echo esc_html( $lp_sc->name ); ?></span>
-                                <span class="lp-cat-count"><?php echo (int) $lp_sc->count; ?></span>
+                            <a href="<?php echo esc_url( get_category_link( $sw_sc->term_id ) ); ?>"
+                               class="sw-cat-link <?php echo $is_current ? 'font-bold text-blue-600' : ''; ?>">
+                                <span class="sw-cat-name"><?php echo esc_html( $sw_sc->name ); ?></span>
+                                <span class="sw-cat-count"><?php echo (int) $sw_sc->count; ?></span>
                             </a>
                         </li>
                         <?php endforeach; ?>
@@ -340,12 +340,12 @@ get_header();
                         <span class="ml-auto text-[10px] font-normal text-slate-400 tracking-wide">HOT</span>
                     </h3>
                     <?php
-                    $lp_hot_cache_key = 'lp_hot_news_v2';
-                    $lp_hot_list      = get_transient( $lp_hot_cache_key );
-                    if ( $lp_hot_list === false ) {
-                        $lp_gravity = 1.8;
-                        $lp_now     = time();
-                        $lp_pool_q  = new WP_Query( [
+                    $sw_hot_cache_key = 'sw_hot_news_v2';
+                    $sw_hot_list      = get_transient( $sw_hot_cache_key );
+                    if ( $sw_hot_list === false ) {
+                        $sw_gravity = 1.8;
+                        $sw_now     = time();
+                        $sw_pool_q  = new WP_Query( [
                             'post_type'              => 'post',
                             'post_status'            => 'publish',
                             'posts_per_page'         => 200,
@@ -354,38 +354,38 @@ get_header();
                             'update_post_meta_cache' => true,
                             'update_post_term_cache' => false,
                         ] );
-                        $lp_scored = [];
-                        foreach ( $lp_pool_q->posts as $lp_p ) {
-                            $lp_views   = max( 1, (int) get_post_meta( $lp_p->ID, 'lara_post_views', true ) );
-                            $lp_hours   = max( 0, ( $lp_now - strtotime( $lp_p->post_date_gmt ) ) / 3600 );
-                            $lp_scored[ $lp_p->ID ] = ( $lp_views - 1 ) / pow( $lp_hours + 2, $lp_gravity );
+                        $sw_scored = [];
+                        foreach ( $sw_pool_q->posts as $sw_p ) {
+                            $sw_views   = max( 1, (int) get_post_meta( $sw_p->ID, 'sw_post_views', true ) );
+                            $sw_hours   = max( 0, ( $sw_now - strtotime( $sw_p->post_date_gmt ) ) / 3600 );
+                            $sw_scored[ $sw_p->ID ] = ( $sw_views - 1 ) / pow( $sw_hours + 2, $sw_gravity );
                         }
                         wp_reset_postdata();
-                        arsort( $lp_scored );
-                        $lp_hot_list = [];
-                        foreach ( array_slice( array_keys( $lp_scored ), 0, 5, true ) as $lp_id ) {
-                            $lp_hot_list[] = [
-                                'title' => get_the_title( $lp_id ),
-                                'url'   => get_permalink( $lp_id ),
-                                'views' => number_format( (int) get_post_meta( $lp_id, 'lara_post_views', true ) ),
+                        arsort( $sw_scored );
+                        $sw_hot_list = [];
+                        foreach ( array_slice( array_keys( $sw_scored ), 0, 5, true ) as $sw_id ) {
+                            $sw_hot_list[] = [
+                                'title' => get_the_title( $sw_id ),
+                                'url'   => get_permalink( $sw_id ),
+                                'views' => number_format( (int) get_post_meta( $sw_id, 'sw_post_views', true ) ),
                             ];
                         }
-                        set_transient( $lp_hot_cache_key, $lp_hot_list, 10 * MINUTE_IN_SECONDS );
+                        set_transient( $sw_hot_cache_key, $sw_hot_list, 10 * MINUTE_IN_SECONDS );
                     }
                     ?>
-                    <?php if ( $lp_hot_list ) : ?>
+                    <?php if ( $sw_hot_list ) : ?>
                     <ol class="space-y-3 text-sm text-slate-600">
-                        <?php foreach ( $lp_hot_list as $lp_rank => $lp_item ) : ?>
+                        <?php foreach ( $sw_hot_list as $sw_rank => $sw_item ) : ?>
                         <li class="flex items-start gap-2.5">
-                            <span class="font-black text-base leading-none mt-0.5 w-4 flex-shrink-0 <?php echo $lp_rank === 0 ? 'text-blue-600' : ( $lp_rank === 1 ? 'text-slate-500' : 'text-slate-400' ); ?>">
-                                <?php echo $lp_rank + 1; ?>
+                            <span class="font-black text-base leading-none mt-0.5 w-4 flex-shrink-0 <?php echo $sw_rank === 0 ? 'text-blue-600' : ( $sw_rank === 1 ? 'text-slate-500' : 'text-slate-400' ); ?>">
+                                <?php echo $sw_rank + 1; ?>
                             </span>
                             <div class="min-w-0">
-                                <a href="<?php echo esc_url( $lp_item['url'] ); ?>"
+                                <a href="<?php echo esc_url( $sw_item['url'] ); ?>"
                                    class="font-medium text-slate-700 hover:text-blue-600 hover:underline line-clamp-2 leading-snug transition block">
-                                    <?php echo esc_html( $lp_item['title'] ); ?>
+                                    <?php echo esc_html( $sw_item['title'] ); ?>
                                 </a>
-                                <span class="text-[11px] text-slate-400 mt-0.5 block">조회 <?php echo esc_html( $lp_item['views'] ); ?>회</span>
+                                <span class="text-[11px] text-slate-400 mt-0.5 block">조회 <?php echo esc_html( $sw_item['views'] ); ?>회</span>
                             </div>
                         </li>
                         <?php endforeach; ?>
@@ -396,10 +396,10 @@ get_header();
                 </div>
 
                 <!-- 우측 배너 -->
-                <?php $lp_banner_side = get_theme_mod( 'lp_banner_side', '' ); ?>
-                <?php if ( ! empty( $lp_banner_side ) ) : ?>
+                <?php $sw_banner_side = get_theme_mod( 'sw_banner_side', '' ); ?>
+                <?php if ( ! empty( $sw_banner_side ) ) : ?>
                 <div class="w-full overflow-hidden flex items-center justify-center">
-                    <?php echo $lp_banner_side; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+                    <?php echo $sw_banner_side; // phpcs:ignore WordPress.Security.EscapeOutput ?>
                 </div>
                 <?php else : ?>
                 <div class="w-full h-[250px] bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-sm rounded">
