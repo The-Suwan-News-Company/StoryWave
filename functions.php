@@ -28,6 +28,8 @@ require_once get_template_directory() . '/inc/template-editor.php';
 require_once get_template_directory() . '/inc/layout-preview.php';
 // 글·페이지의 언어별 콘텐츠 (?lang=)
 require_once get_template_directory() . '/inc/multilang.php';
+// 많이 본 뉴스 · 인기 검색어 · 기자 순위 · 공유 집계
+require_once get_template_directory() . '/inc/engagement.php';
 // 소셜 로그인 (설정: 추가 기능 탭)
 require_once get_template_directory() . '/inc/modules/social-login/module.php';
 
@@ -107,6 +109,10 @@ add_action('wp', function () {
 
     global $post;
     if ( ! $post ) return;
+
+    // 같은 방문자는 30분 안에 다시 읽어도 한 번만 센다.
+    if ( isset( $_COOKIE[ 'sw_viewed_' . $post->ID ] ) ) return;
+    setcookie( 'sw_viewed_' . $post->ID, '1', time() + 30 * MINUTE_IN_SECONDS, '/' );
 
     $views = (int) get_post_meta( $post->ID, 'sw_post_views', true );
     update_post_meta( $post->ID, 'sw_post_views', $views + 1 );
@@ -365,6 +371,31 @@ function sw_customize_register($wp_customize) {
         'type'        => 'text',
         'priority'    => -4,
     ] );
+
+    // 푸터 로고 — 라이트모드 / 다크모드
+    $wp_customize->add_setting( 'sw_footer_logo_light', [
+        'default'           => '',
+        'sanitize_callback' => 'esc_url_raw',
+        'transport'         => 'refresh',
+    ] );
+    $wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, 'sw_footer_logo_light', [
+        'label'       => '푸터 로고 — 라이트모드',
+        'description' => '라이트모드에서 푸터에 표시할 로고. 비워두면 위 "푸터 회사명" 텍스트가 표시됩니다.',
+        'section'     => 'sw_footer_section',
+        'priority'    => -3.5,
+    ] ) );
+
+    $wp_customize->add_setting( 'sw_footer_logo_dark', [
+        'default'           => '',
+        'sanitize_callback' => 'esc_url_raw',
+        'transport'         => 'refresh',
+    ] );
+    $wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, 'sw_footer_logo_dark', [
+        'label'       => '푸터 로고 — 다크모드',
+        'description' => '다크모드에서 표시할 푸터 로고. 비워두면 라이트모드 로고를 다크모드에서도 그대로 사용합니다.',
+        'section'     => 'sw_footer_section',
+        'priority'    => -3.3,
+    ] ) );
 
     $wp_customize->add_setting( 'sw_footer_company_desc', [
         'default'           => '',
@@ -744,41 +775,7 @@ function sw_social_links_html( $link_class = '', $icon_size = 20 ) {
  * @return string
  */
 function sw_aj_hot_news_html() {
-    $cache_key = 'sw_aj_hot_v1';
-    $list      = get_transient( $cache_key );
-
-    if ( $list === false ) {
-        $gravity = 1.8;
-        $now     = time();
-        $pool    = new WP_Query( [
-            'post_type'              => 'post',
-            'post_status'            => 'publish',
-            'posts_per_page'         => 200,
-            'date_query'             => [ [ 'after' => '90 days ago' ] ],
-            'no_found_rows'          => true,
-            'update_post_meta_cache' => true,
-            'update_post_term_cache' => false,
-        ] );
-
-        $scored = [];
-        foreach ( $pool->posts as $p ) {
-            $views          = max( 1, (int) get_post_meta( $p->ID, 'sw_post_views', true ) );
-            $hours          = max( 0, ( $now - strtotime( $p->post_date_gmt ) ) / 3600 );
-            $scored[ $p->ID ] = ( $views - 1 ) / pow( $hours + 2, $gravity );
-        }
-        wp_reset_postdata();
-        arsort( $scored );
-
-        $list = [];
-        foreach ( array_slice( array_keys( $scored ), 0, 5, true ) as $id ) {
-            $list[] = [
-                'title' => get_the_title( $id ),
-                'url'   => get_permalink( $id ),
-                'views' => number_format( (int) get_post_meta( $id, 'sw_post_views', true ) ),
-            ];
-        }
-        set_transient( $cache_key, $list, 10 * MINUTE_IN_SECONDS );
-    }
+    $list = sw_hot_news_list();
 
     if ( ! $list ) {
         return '<p style="padding:0.75rem 1rem;font-size:0.8rem;color:#9ca3af;">아직 조회 데이터가 없습니다.</p>';
@@ -1816,3 +1813,32 @@ function sw_handle_reaction() {
 }
 add_action( 'wp_ajax_sw_react',        'sw_handle_reaction' );
 add_action( 'wp_ajax_nopriv_sw_react', 'sw_handle_reaction' );
+
+/**
+ * 푸터 로고 HTML 반환 — 라이트/다크모드 로고를 업로드한 경우 함께 출력해
+ * CSS(html.dark)로 자동 전환되도록 하고, 둘 다 없으면 푸터 회사명 텍스트로 대체합니다.
+ * 한쪽만 업로드된 경우 같은 이미지를 라이트/다크 모두에 사용합니다.
+ *
+ * @return string 이미지 태그(들) 또는 esc_html 처리된 회사명 텍스트
+ */
+function sw_get_footer_logo_html() {
+    $light = get_theme_mod( 'sw_footer_logo_light', '' );
+    $dark  = get_theme_mod( 'sw_footer_logo_dark', '' );
+    $name  = get_theme_mod( 'sw_footer_company_name', get_bloginfo( 'name' ) );
+
+    if ( ! $light && ! $dark ) {
+        return esc_html( $name );
+    }
+
+    $light_src = $light ?: $dark;
+    $dark_src  = $dark ?: $light;
+
+    return '<img src="' . esc_url( $light_src ) . '" alt="' . esc_attr( $name ) . '" class="sw-logo-light-img" loading="eager" style="max-height:48px;width:auto">'
+         . '<img src="' . esc_url( $dark_src ) . '" alt="' . esc_attr( $name ) . '" class="sw-logo-dark-img" loading="eager" style="max-height:48px;width:auto">';
+}
+
+add_action( 'wp_head', function () {
+    if ( get_theme_mod( 'sw_footer_logo_light', '' ) || get_theme_mod( 'sw_footer_logo_dark', '' ) ) {
+        echo '<style>.sw-logo-dark-img{display:none!important}html.dark .sw-logo-light-img{display:none!important}html.dark .sw-logo-dark-img{display:block!important}</style>';
+    }
+} );

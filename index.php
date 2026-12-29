@@ -292,6 +292,19 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                     <?php echo sw_aj_hot_news_html(); ?>
                 </div>
 
+                <!-- 인기 검색어 위젯 -->
+                <div class="aj-widget">
+                    <div class="aj-widget-head">
+                        <span class="aj-widget-mark"></span>
+                        <h2 class="aj-widget-title">인기 검색어</h2>
+                        <span style="margin-left:auto;font-size:0.68rem;color:#9ca3af;">최근 7일</span>
+                    </div>
+                    <?php echo sw_aj_popular_keywords_html(); ?>
+                </div>
+
+                <!-- 기자 순위 위젯 -->
+                <?php echo sw_reporter_rank_widget_html( 'aj' ); ?>
+
                 <!-- 추천 기사 (둥근 썸네일) 위젯 -->
                 <?php
                 $aj_picks_custom  = get_theme_mod( 'sw_aj_picks_title', '' );
@@ -1326,6 +1339,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
 
                         /* ── SNS 공유 함수 ── */
                         window.swShare = function (platform) {
+                            if (window.swTrackShare) window.swTrackShare(platform);
                             var url   = encodeURIComponent(location.href);
                             var title = encodeURIComponent(document.title);
                             var targets = {
@@ -1529,49 +1543,7 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                         <span class="ml-auto text-[10px] font-normal text-slate-400 tracking-wide">HOT</span>
                     </h3>
                     <?php
-                    /* ── 많이 본 뉴스 : 해커뉴스 랭킹 공식 ────────────────────
-                     *  score = (p - 1) / (t + 2)^g
-                     *    p : 조회수(sw_post_views), 최솟값 1
-                     *    t : 발행 후 경과 시간(시간 단위)
-                     *    g : gravity 상수 — 높을수록 오래된 기사가 빠르게 하락
-                     *  결과는 10분 Transient 캐시에 저장해 DB 부하를 최소화.
-                     * ──────────────────────────────────────────────────────── */
-                    $sw_hot_cache_key = 'sw_hot_news_v2';
-                    $sw_hot_list      = get_transient( $sw_hot_cache_key );
-
-                    if ( $sw_hot_list === false ) {
-                        $sw_gravity  = 1.8;
-                        $sw_now      = time();
-                        $sw_pool_q   = new WP_Query( [
-                            'post_type'              => 'post', /* 스토리웨이브 게시판(sw_post) 제외, WP 기사만 */
-                            'post_status'            => 'publish',
-                            'posts_per_page'         => 200,
-                            'date_query'             => [ [ 'after' => '90 days ago' ] ],
-                            'no_found_rows'          => true,   // COUNT(*) 생략으로 속도 향상
-                            'update_post_meta_cache' => true,   // 메타 일괄 로드 (쿼리 1회)
-                            'update_post_term_cache' => false,  // 태그/카테고리 캐시 불필요
-                        ] );
-
-                        $sw_scored = [];
-                        foreach ( $sw_pool_q->posts as $sw_p ) {
-                            $sw_views    = max( 1, (int) get_post_meta( $sw_p->ID, 'sw_post_views', true ) );
-                            $sw_hours    = max( 0, ( $sw_now - strtotime( $sw_p->post_date_gmt ) ) / 3600 );
-                            $sw_scored[ $sw_p->ID ] = ( $sw_views - 1 ) / pow( $sw_hours + 2, $sw_gravity );
-                        }
-                        wp_reset_postdata();
-
-                        arsort( $sw_scored );
-                        $sw_hot_list = [];
-                        foreach ( array_slice( array_keys( $sw_scored ), 0, 5, true ) as $sw_id ) {
-                            $sw_hot_list[] = [
-                                'title' => get_the_title( $sw_id ),
-                                'url'   => get_permalink( $sw_id ),
-                                'views' => number_format( (int) get_post_meta( $sw_id, 'sw_post_views', true ) ),
-                                'score' => round( $sw_scored[ $sw_id ], 3 ),
-                            ];
-                        }
-                        set_transient( $sw_hot_cache_key, $sw_hot_list, 10 * MINUTE_IN_SECONDS );
-                    }
+                    $sw_hot_list = sw_hot_news_list(); // 조회 40% · 반응 50% · 공유 10%
                     ?>
                     <?php if ( $sw_hot_list ) : ?>
                     <ol class="space-y-3 text-sm text-slate-600">
@@ -1594,6 +1566,9 @@ if ( $current_theme_style === 'amber-journal' ) : ?>
                     <p class="text-sm text-slate-400 text-center py-4">아직 데이터가 없습니다.</p>
                     <?php endif; ?>
                 </div>
+
+                <!-- 인기 검색어 -->
+                <?php echo sw_popular_keywords_widget_html(); ?>
 
                 <?php $sw_banner_side = get_theme_mod( 'sw_banner_side', '' ); ?>
                 <?php if ( ! empty( $sw_banner_side ) ) : ?>

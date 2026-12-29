@@ -337,6 +337,19 @@ if ( $current_theme_style === 'amber-journal' ) :
                     <?php echo sw_aj_hot_news_html(); ?>
                 </div>
 
+                <!-- 인기 검색어 위젯 -->
+                <div class="aj-widget">
+                    <div class="aj-widget-head">
+                        <span class="aj-widget-mark"></span>
+                        <h2 class="aj-widget-title">인기 검색어</h2>
+                        <span style="margin-left:auto;font-size:0.68rem;color:#9ca3af;">최근 7일</span>
+                    </div>
+                    <?php echo sw_aj_popular_keywords_html(); ?>
+                </div>
+
+                <!-- 기자 순위 위젯 -->
+                <?php echo sw_reporter_rank_widget_html( 'aj' ); ?>
+
                 <!-- 추천 기사 위젯 -->
                 <?php
                 $aj_s_picks_custom = get_theme_mod( 'sw_aj_picks_title', '' );
@@ -450,6 +463,7 @@ if ( $current_theme_style === 'amber-journal' ) :
 
     /* ── SNS 공유 ── */
     window.ajShare = function (platform) {
+        if (window.swTrackShare) window.swTrackShare(platform);
         var url   = encodeURIComponent(location.href);
         var title = encodeURIComponent(document.title);
         if (platform === 'facebook') {
@@ -509,7 +523,7 @@ if ( $current_theme_style === 'amber-journal' ) :
 
         rxBar.addEventListener('click', function (e) {
             var btn = e.target.closest('.sw-rx-btn');
-            if (!btn) return;
+            if (!btn || btn.disabled) return;
 
             var type      = btn.dataset.type;
             var isReacted = btn.classList.contains('is-reacted');
@@ -532,6 +546,8 @@ if ( $current_theme_style === 'amber-journal' ) :
             fd.append('post_id', postId);
             fd.append('type',    type);
 
+            /* 응답 전에는 다시 누를 수 없게 해 중복 집계를 막는다 */
+            rxBar.querySelectorAll('.sw-rx-btn').forEach(function (b) { b.disabled = true; });
             fetch(ajaxUrl, { method: 'POST', body: fd })
                 .then(function (r) { return r.json(); })
                 .then(function (res) {
@@ -572,6 +588,9 @@ if ( $current_theme_style === 'amber-journal' ) :
                         b.setAttribute('aria-pressed', 'false');
                     });
                     if (prevBtn) { prevBtn.classList.add('is-reacted'); prevBtn.setAttribute('aria-pressed', 'true'); }
+                })
+                .finally(function () {
+                    rxBar.querySelectorAll('.sw-rx-btn').forEach(function (b) { b.disabled = false; });
                 });
         });
     })();
@@ -837,26 +856,7 @@ if ( have_posts() ) : the_post();
                     <span class="ml-auto text-[10px] font-normal text-slate-400 tracking-wide">HOT</span>
                 </h3>
                 <?php
-                $sw_hot_list = get_transient( 'sw_hot_news_v2' );
-                if ( $sw_hot_list === false ) {
-                    $gravity = 1.8; $now = time();
-                    $pool = new WP_Query( [ 'post_type' => 'post', 'post_status' => 'publish',
-                        'posts_per_page' => 200, 'date_query' => [ [ 'after' => '90 days ago' ] ],
-                        'no_found_rows' => true, 'update_post_meta_cache' => true, 'update_post_term_cache' => false ] );
-                    $scored = [];
-                    foreach ( $pool->posts as $p ) {
-                        $v = max( 1, (int) get_post_meta( $p->ID, 'sw_post_views', true ) );
-                        $h = max( 0, ( $now - strtotime( $p->post_date_gmt ) ) / 3600 );
-                        $scored[ $p->ID ] = ( $v - 1 ) / pow( $h + 2, $gravity );
-                    }
-                    wp_reset_postdata(); arsort( $scored );
-                    $sw_hot_list = [];
-                    foreach ( array_slice( array_keys( $scored ), 0, 5, true ) as $id ) {
-                        $sw_hot_list[] = [ 'title' => get_the_title( $id ), 'url' => get_permalink( $id ),
-                            'views' => number_format( (int) get_post_meta( $id, 'sw_post_views', true ) ) ];
-                    }
-                    set_transient( 'sw_hot_news_v2', $sw_hot_list, 10 * MINUTE_IN_SECONDS );
-                }
+                $sw_hot_list = sw_hot_news_list(); // 조회 40% · 반응 50% · 공유 10%
                 ?>
                 <?php if ( $sw_hot_list ) : ?>
                 <ol class="space-y-3 text-sm text-slate-600">
@@ -872,6 +872,9 @@ if ( have_posts() ) : the_post();
                 </ol>
                 <?php else : ?><p class="text-sm text-slate-400 text-center py-4">아직 데이터가 없습니다.</p><?php endif; ?>
             </div>
+
+            <!-- 인기 검색어 -->
+            <?php echo sw_popular_keywords_widget_html( 'mb-6' ); ?>
 
             <!-- 카테고리 -->
             <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-6">
@@ -958,6 +961,7 @@ if ( have_posts() ) : the_post();
     applyFontSize(fsIdx);
 
     window.swShare = function(platform) {
+        if (window.swTrackShare) window.swTrackShare(platform);
         var url = encodeURIComponent(location.href);
         var title = encodeURIComponent(document.title);
         if (platform === 'facebook') window.open('https://www.facebook.com/sharer/sharer.php?u=' + url, '_blank', 'width=620,height=440,noopener,noreferrer');
@@ -998,7 +1002,7 @@ if ( have_posts() ) : the_post();
 
         rxBar.addEventListener('click', function (e) {
             var btn = e.target.closest('.sw-rx-btn');
-            if (!btn) return;
+            if (!btn || btn.disabled) return;
 
             var type      = btn.dataset.type;
             var isReacted = btn.classList.contains('is-reacted');
@@ -1015,6 +1019,8 @@ if ( have_posts() ) : the_post();
             fd.append('post_id', postId);
             fd.append('type',    type);
 
+            /* 응답 전에는 다시 누를 수 없게 해 중복 집계를 막는다 */
+            rxBar.querySelectorAll('.sw-rx-btn').forEach(function (b) { b.disabled = true; });
             fetch(ajaxUrl, { method: 'POST', body: fd })
                 .then(function (r) { return r.json(); })
                 .then(function (res) {
@@ -1045,6 +1051,9 @@ if ( have_posts() ) : the_post();
                         b.classList.remove('is-reacted'); b.setAttribute('aria-pressed', 'false');
                     });
                     if (prevBtn) { prevBtn.classList.add('is-reacted'); prevBtn.setAttribute('aria-pressed', 'true'); }
+                })
+                .finally(function () {
+                    rxBar.querySelectorAll('.sw-rx-btn').forEach(function (b) { b.disabled = false; });
                 });
         });
     })();

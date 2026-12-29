@@ -25,7 +25,7 @@ $sw_hero_enable = get_theme_mod( 'sw_hero_enable', '1' );
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="sw-cf-logo-link">
                     <?php if ( has_custom_logo() ) : the_custom_logo();
                     else : ?>
-                    <span class="sw-cf-sitename"><?php echo esc_html( get_theme_mod( 'sw_footer_company_name', get_bloginfo( 'name' ) ) ); ?></span>
+                    <span class="sw-cf-sitename"><?php echo sw_get_footer_logo_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- 함수에서 이스케이프 ?></span>
                     <?php endif; ?>
                 </a>
                 <div class="sw-cf-socials">
@@ -129,7 +129,7 @@ $sw_hero_enable = get_theme_mod( 'sw_hero_enable', '1' );
             <div class="basic-footer-grid">
                 <div>
                     <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="basic-footer-logo">
-                        <?php echo esc_html( get_theme_mod( 'sw_footer_company_name', get_bloginfo( 'name' ) ) ); ?>
+                        <?php echo sw_get_footer_logo_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- 함수에서 이스케이프 ?>
                     </a>
                     <?php $sw_fdesc = get_theme_mod( 'sw_footer_company_desc', '' ); ?>
                     <?php if ( $sw_fdesc ) : ?>
@@ -198,7 +198,7 @@ $sw_hero_enable = get_theme_mod( 'sw_hero_enable', '1' );
                 <!-- Col 1: 사이트 정보 -->
                 <div>
                     <p class="aj-footer-logo-text">
-                        <?php echo esc_html( get_theme_mod( 'sw_footer_company_name', get_bloginfo( 'name' ) ) ); ?>
+                        <?php echo sw_get_footer_logo_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- 함수에서 이스케이프 ?>
                     </p>
                     <?php $aj_fdesc = get_theme_mod( 'sw_footer_company_desc', '' ); ?>
                     <?php if ( $aj_fdesc ) : ?>
@@ -303,7 +303,7 @@ $sw_hero_enable = get_theme_mod( 'sw_hero_enable', '1' );
             <div class="grid grid-cols-1 md:grid-cols-5 gap-8 mb-8 border-b border-slate-200 pb-8">
                 <div class="md:col-span-2">
                     <h2 class="text-2xl font-black text-slate-900 mb-4 tracking-tighter">
-                        <?php echo esc_html( get_theme_mod( 'sw_footer_company_name', get_bloginfo( 'name' ) ) ); ?>
+                        <?php echo sw_get_footer_logo_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- 함수에서 이스케이프 ?>
                     </h2>
                     <?php
                     $sw_footer_desc = get_theme_mod( 'sw_footer_company_desc', '' );

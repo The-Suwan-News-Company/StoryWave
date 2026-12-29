@@ -282,7 +282,8 @@ unset( $sw_banner_mod );
 /* 홈 위젯: 섹션 그룹은 풀어서 순서대로, 갤러리는 목록형으로 */
 add_filter( 'theme_mod_sw_home_widgets', function ( $v ) {
     if ( ! sw_license_gate_active() || empty( sw_pro_features()['home_builder'] ) ) return $v;
-    $d = json_decode( (string) $v, true );
+    // 저장값은 JSON 문자열, 저장 전 기본값은 배열일 수 있다
+    $d = is_array( $v ) ? $v : json_decode( (string) $v, true );
     if ( ! is_array( $d ) ) return $v;
     $out = [];
     foreach ( $d as $w ) {
@@ -294,7 +295,7 @@ add_filter( 'theme_mod_sw_home_widgets', function ( $v ) {
             $out[] = $i;
         }
     }
-    return wp_json_encode( $out );
+    return is_array( $v ) ? $out : wp_json_encode( $out );
 } );
 
 /* 테마 설정 페이지(및 사용자 정의하기)에 PRO 표시 */

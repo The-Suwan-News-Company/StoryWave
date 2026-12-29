@@ -31,6 +31,7 @@ sw-theme/
     ├── template-render.php          적용한 템플릿 출력
     ├── layout-preview.php           레이아웃 미리보기 (?sw_skin=)
     ├── multilang.php                다국어 콘텐츠 (?lang=)
+    ├── engagement.php               많이 본 뉴스·인기 검색어·기자 순위·공유 집계
     ├── seo.php                      메타태그·오픈그래프·로봇 접근
     ├── splash.php                   스플래시 화면
     ├── kakao-share.php              카카오톡 공유

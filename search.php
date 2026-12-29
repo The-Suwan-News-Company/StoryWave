@@ -290,38 +290,7 @@ get_header();
                         <span class="ml-auto text-[10px] font-normal text-slate-400 tracking-wide">HOT</span>
                     </h3>
                     <?php
-                    $sw_hot_cache_key = 'sw_hot_news_v2';
-                    $sw_hot_list      = get_transient( $sw_hot_cache_key );
-                    if ( $sw_hot_list === false ) {
-                        $sw_gravity = 1.8;
-                        $sw_now     = time();
-                        $sw_pool_q  = new WP_Query( [
-                            'post_type'              => 'post',
-                            'post_status'            => 'publish',
-                            'posts_per_page'         => 200,
-                            'date_query'             => [ [ 'after' => '90 days ago' ] ],
-                            'no_found_rows'          => true,
-                            'update_post_meta_cache' => true,
-                            'update_post_term_cache' => false,
-                        ] );
-                        $sw_scored = [];
-                        foreach ( $sw_pool_q->posts as $sw_p ) {
-                            $sw_views   = max( 1, (int) get_post_meta( $sw_p->ID, 'sw_post_views', true ) );
-                            $sw_hours   = max( 0, ( $sw_now - strtotime( $sw_p->post_date_gmt ) ) / 3600 );
-                            $sw_scored[ $sw_p->ID ] = ( $sw_views - 1 ) / pow( $sw_hours + 2, $sw_gravity );
-                        }
-                        wp_reset_postdata();
-                        arsort( $sw_scored );
-                        $sw_hot_list = [];
-                        foreach ( array_slice( array_keys( $sw_scored ), 0, 5, true ) as $sw_id ) {
-                            $sw_hot_list[] = [
-                                'title' => get_the_title( $sw_id ),
-                                'url'   => get_permalink( $sw_id ),
-                                'views' => number_format( (int) get_post_meta( $sw_id, 'sw_post_views', true ) ),
-                            ];
-                        }
-                        set_transient( $sw_hot_cache_key, $sw_hot_list, 10 * MINUTE_IN_SECONDS );
-                    }
+                    $sw_hot_list = sw_hot_news_list(); // 조회 40% · 반응 50% · 공유 10%
                     ?>
                     <?php if ( $sw_hot_list ) : ?>
                     <ol class="space-y-3 text-sm text-slate-600">
@@ -344,6 +313,12 @@ get_header();
                     <p class="text-sm text-slate-400 text-center py-4">아직 데이터가 없습니다.</p>
                     <?php endif; ?>
                 </div>
+
+                <!-- 인기 검색어 -->
+                <?php echo sw_popular_keywords_widget_html(); ?>
+
+                <!-- 기자 순위 -->
+                <?php echo sw_reporter_rank_widget_html(); ?>
 
                 <!-- 우측 배너 -->
                 <?php $sw_banner_side = get_theme_mod( 'sw_banner_side', '' ); ?>
